@@ -1,8 +1,16 @@
 package crs
 
 type MolodenskyBadekas struct {
-	Tx, Ty, Tz, Rx, Ry, Rz, Ds float64
-	Px, Py, Pz                 float64
+	Tx float64 `json:"tx"`
+	Ty float64 `json:"ty"`
+	Tz float64 `json:"tz"`
+	Rx float64 `json:"rx"`
+	Ry float64 `json:"ry"`
+	Rz float64 `json:"rz"`
+	Ds float64 `json:"ds"`
+	Px float64 `json:"px"`
+	Py float64 `json:"py"`
+	Pz float64 `json:"pz"`
 }
 
 func (m MolodenskyBadekas) String() string {

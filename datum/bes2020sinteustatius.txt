@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.5 bbox=-63.05,17.41,-62.88,17.58 operation=identity
+spheroid=grs1980 epsg=1394
+accuracy=0.5 bbox=-63.05,17.41,-62.88,17.58 name="BES2020 Sint Eustatius to WGS 84 (1)" operation=identity

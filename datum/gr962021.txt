@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.25 bbox=-75,56.38,7.99,87.02 target=gr96 operation=identity
+spheroid=grs1980 epsg=1419
+accuracy=0.25 bbox=-75,56.38,7.99,87.02 name="Inverse of GR96 to GR96(2021)" target=gr96 operation=identity

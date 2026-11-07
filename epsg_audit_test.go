@@ -122,7 +122,7 @@ func fieldOf(txt, key string) string {
 	return ""
 }
 
-func roundTripCRS(c CoordinateReferenceSystem) string {
+func roundTripCRS(c CRS) string {
 	pts := samplePoints(c.BoundingBox)
 	if len(pts) == 0 {
 		return "no sample point"
@@ -143,7 +143,7 @@ func roundTripCRS(c CoordinateReferenceSystem) string {
 	return roundTripPoints(c, s, pts)
 }
 
-func roundTripPoints(c CoordinateReferenceSystem, s Spheroid, pts [][2]float64) string {
+func roundTripPoints(c CRS, s Spheroid, pts [][2]float64) string {
 	const (
 		tolDeg = 2e-5 // about 2 m
 		height = 42.0

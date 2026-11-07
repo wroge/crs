@@ -1,2 +1,2 @@
-spheroid=clarke1880internationalfoot
-accuracy=5.0 bbox=177.19,-18.32,178.75,-17.25 operation=geocentric_translations tx=98.0 ty=390.0 tz=-22.0
+spheroid=clarke1880internationalfoot epsg=6752
+accuracy=5.0 bbox=177.19,-18.32,178.75,-17.25 epsg=6895 name="Viti Levu 1912 to WGS 84 (2)" operation=geocentric_translations tx=98.0 ty=390.0 tz=-22.0

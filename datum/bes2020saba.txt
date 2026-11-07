@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.5 bbox=-63.31,17.56,-63.16,17.71 operation=identity
+spheroid=grs1980 epsg=1380
+accuracy=0.5 bbox=-63.31,17.56,-63.16,17.71 name="BES2020 Saba to WGS 84 (1)" operation=identity

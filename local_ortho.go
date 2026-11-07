@@ -5,7 +5,12 @@ import (
 )
 
 type LocalOrthographic struct {
-	Lonf, Latf, Azimuth, Scale, Eastf, Northf float64
+	Lonf    float64 `json:"lonf"`
+	Latf    float64 `json:"latf"`
+	Azimuth float64 `json:"azimuth"`
+	Scale   float64 `json:"scale"`
+	Eastf   float64 `json:"eastf"`
+	Northf  float64 `json:"northf"`
 }
 
 func (cs LocalOrthographic) String() string {

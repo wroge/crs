@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=1.0 bbox=46.54,28.53,48.48,30.09 operation=geocentric_translations tx=-3.2 ty=-5.7 tz=2.8
+spheroid=wgs84 epsg=6318
+accuracy=1.0 bbox=46.54,28.53,48.48,30.09 epsg=1060 name="NGN to WGS 84 (1)" operation=geocentric_translations tx=-3.2 ty=-5.7 tz=2.8

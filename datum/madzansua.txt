@@ -1,1 +1,1 @@
-spheroid=clarke1866
+spheroid=clarke1866 epsg=6128

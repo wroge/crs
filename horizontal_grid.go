@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"fmt"
 )
 
@@ -52,11 +53,26 @@ func (g *horizontalGridData) ToTarget(source Spheroid, target Spheroid, lon floa
 }
 
 type Inverse struct {
-	Operation Operation
+	Operation Operation `json:"operation"`
 }
 
 func (i Inverse) String() string {
 	return fmt.Sprintf("%s inverse", i.Operation)
+}
+
+// MarshalJSON names this wrapper and encodes the inner operation through json.Marshaler when it has one.
+func (i Inverse) MarshalJSON() ([]byte, error) {
+	var operation any
+	if i.Operation != nil {
+		operation = jsonType{i.Operation}
+	}
+	return json.Marshal(struct {
+		Type      string `json:"type"`
+		Operation any    `json:"operation"`
+	}{
+		Type:      "inverse",
+		Operation: operation,
+	})
 }
 
 func (i Inverse) FromTarget(source Spheroid, target Spheroid, lon0 float64, lat0 float64, h0 float64) (float64, float64, float64, error) {

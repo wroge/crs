@@ -1,4 +1,4 @@
-spheroid=international1924
-accuracy=2.0 bbox=-58.16,-33.78,-34.74,-2.68 operation=horizontal_grid grid=br_ibge_CA7072_003.tif
-accuracy=5.0 bbox=-58.16,-33.78,-34.74,-2.68 operation=geocentric_translations tx=-206.05 ty=168.28 tz=-3.82
-accuracy=8.0 bbox=-58.16,-33.78,-34.74,-2.68 operation=geocentric_translations tx=-206.0 ty=172.0 tz=-6.0
+spheroid=international1924 epsg=6225
+accuracy=2.0 bbox=-58.16,-33.78,-34.74,-2.68 name="Corrego Alegre 1970-72 to WGS 84 (2)" operation=horizontal_grid grid=br_ibge_CA7072_003.tif
+accuracy=5.0 bbox=-58.16,-33.78,-34.74,-2.68 epsg=6194 name="Corrego Alegre 1970-72 to WGS 84 (4)" operation=geocentric_translations tx=-206.05 ty=168.28 tz=-3.82
+accuracy=8.0 bbox=-58.16,-33.78,-34.74,-2.68 epsg=1132 name="Corrego Alegre 1970-72 to WGS 84 (1)" operation=geocentric_translations tx=-206.0 ty=172.0 tz=-6.0

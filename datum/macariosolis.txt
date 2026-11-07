@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=1 bbox=-84.32,5,-77.04,12.51 operation=identity
+spheroid=grs1980 epsg=1066
+accuracy=1 bbox=-84.32,5,-77.04,12.51 name="MACARIO SOLIS to WGS 84 (1)" operation=identity

@@ -1,2 +1,2 @@
-spheroid=struve1860
-accuracy=0 bbox=-180,-90,180,90 operation=longitude_rotation lon=-3.687375
+spheroid=struve1860 epsg=6903
+accuracy=0 bbox=-180,-90,180,90 name="Transformation from Madrid 1870 (Madrid) to Madrid 1870 (Madrid) altered to use prime meridian of WGS 84" operation=longitude_rotation lon=-3.687375

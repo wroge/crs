@@ -7,7 +7,12 @@ import (
 // LambertConformalConic1SPVariantB is EPSG method 1102.
 // Same cone as LCC 1SP at Lat0 (natural origin); FE/FN apply at Latf (false origin).
 type LambertConformalConic1SPVariantB struct {
-	Lonf, Lat0, Latf, Scale, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Lat0   float64 `json:"lat0"`
+	Latf   float64 `json:"latf"`
+	Scale  float64 `json:"scale"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs LambertConformalConic1SPVariantB) String() string {

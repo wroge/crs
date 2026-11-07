@@ -4,7 +4,7 @@ package crs
 // (or another Greenwich-oriented sibling). Lon is degrees east of Greenwich for
 // the local meridian: ToTarget adds Lon (local → Greenwich-oriented), FromTarget subtracts.
 type LongitudeRotation struct {
-	Lon float64
+	Lon float64 `json:"lon"`
 }
 
 func (l LongitudeRotation) String() string {
@@ -36,8 +36,8 @@ func (Identity) FromTarget(source, target Spheroid, lon0, lat0, h0 float64) (flo
 }
 
 type GeographicOffset struct {
-	Lat float64 // arc-seconds
-	Lon float64 // arc-seconds
+	Lat float64 `json:"lat"` // arc-seconds
+	Lon float64 `json:"lon"` // arc-seconds
 }
 
 func (o GeographicOffset) String() string {
@@ -62,9 +62,9 @@ func (o GeographicOffset) FromTarget(source, target Spheroid, lon0, lat0, h0 flo
 }
 
 type Geographic3dOffset struct {
-	Lat float64 // arc-seconds
-	Lon float64 // arc-seconds
-	H   float64 // metres
+	Lat float64 `json:"lat"` // arc-seconds
+	Lon float64 `json:"lon"` // arc-seconds
+	H   float64 `json:"h"`   // metres
 }
 
 func (o Geographic3dOffset) String() string {

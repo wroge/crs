@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=0.043 bbox=32.2,34.59,34.65,35.74 target=cgrs93 operation=vertical_grid grid=SEPARATION.TXT
+spheroid=wgs84 epsg=1148
+accuracy=0.043 bbox=32.2,34.59,34.65,35.74 epsg=10866 name="CGRS93 to Famagusta 1960 height (1)" target=cgrs93 operation=vertical_grid grid=SEPARATION.TXT

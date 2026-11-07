@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=1.0 bbox=122.71,28.6,134.28,40.27 operation=identity
+spheroid=grs1980 epsg=6737
+accuracy=1.0 bbox=122.71,28.6,134.28,40.27 epsg=15831 name="KGD2002 to WGS 84 (1)" operation=identity

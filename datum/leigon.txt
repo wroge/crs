@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=5.0 bbox=-3.79,1.4,2.1,11.16 operation=geocentric_translations tx=-130.0 ty=29.0 tz=364.0
+spheroid=clarke1880rgs epsg=6250
+accuracy=5.0 bbox=-3.79,1.4,2.1,11.16 epsg=1159 name="Leigon to WGS 84 (1)" operation=geocentric_translations tx=-130.0 ty=29.0 tz=364.0

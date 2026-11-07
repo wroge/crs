@@ -5,12 +5,12 @@ import (
 )
 
 type TransverseMercator struct {
-	Lonf      float64
-	Latf      float64
-	Scale     float64
-	Eastf     float64
-	Northf    float64
-	ZoneWidth float64
+	Lonf      float64 `json:"lonf"`
+	Latf      float64 `json:"latf"`
+	Scale     float64 `json:"scale"`
+	Eastf     float64 `json:"eastf"`
+	Northf    float64 `json:"northf"`
+	ZoneWidth float64 `json:"zone_width"`
 }
 
 func (cs TransverseMercator) String() string {

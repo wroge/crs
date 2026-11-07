@@ -1,6 +1,6 @@
-spheroid=grs1980
-accuracy=1.56 bbox=-64.49,45.9,-61.9,47.08 target=ats77 operation=horizontal_grid grid=ca_nrc_NS778302.tif inverse
-accuracy=1.56 bbox=-66.28,44.56,-63.7,47.08 target=ats77 operation=horizontal_grid grid=ca_nrc_NS778302.tif inverse
-accuracy=1.56 bbox=-66.28,43.41,-59.73,47.08 target=ats77 operation=horizontal_grid grid=ca_nrc_NS778302.tif inverse
-accuracy=1.6 bbox=-59.48,46.56,-57.1,51.68 target=nad83 operation=horizontal_grid grid=NLCSRSV4A.GSB inverse
-accuracy=4.1 bbox=-59.48,46.56,-52.54,51.68 target=nad83 operation=horizontal_grid grid=NLCSRSV4A.GSB inverse
+spheroid=grs1980 epsg=1197
+accuracy=1.56 bbox=-64.49,45.9,-61.9,47.08 name="Inverse of ATS77 to NAD83(CSRS)v6 (4)" target=ats77 operation=horizontal_grid grid=ca_nrc_NS778302.tif inverse
+accuracy=1.56 bbox=-66.28,44.56,-63.7,47.08 name="Inverse of ATS77 to NAD83(CSRS)v6 (4)" target=ats77 operation=horizontal_grid grid=ca_nrc_NS778302.tif inverse
+accuracy=1.56 bbox=-66.28,43.41,-59.73,47.08 name="Inverse of ATS77 to NAD83(CSRS)v6 (4)" target=ats77 operation=horizontal_grid grid=ca_nrc_NS778302.tif inverse
+accuracy=1.6 bbox=-59.48,46.56,-57.1,51.68 name="Inverse of NAD83 to NAD83(CSRS)v6 (10)" target=nad83 operation=horizontal_grid grid=NLCSRSV4A.GSB inverse
+accuracy=4.1 bbox=-59.48,46.56,-52.54,51.68 name="Inverse of NAD83 to NAD83(CSRS)v6 (10)" target=nad83 operation=horizontal_grid grid=NLCSRSV4A.GSB inverse

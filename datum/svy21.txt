@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=1.0 bbox=103.59,1.13,104.07,1.47 operation=identity
+spheroid=wgs84 epsg=6757
+accuracy=1.0 bbox=103.59,1.13,104.07,1.47 epsg=8886 name="SVY21 to WGS 84 (1)" operation=identity

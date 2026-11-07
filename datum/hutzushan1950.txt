@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=26.0 bbox=119.25,21.87,122.06,25.34 operation=geocentric_translations tx=-637.0 ty=-549.0 tz=-203.0
+spheroid=international1924 epsg=6236
+accuracy=26.0 bbox=119.25,21.87,122.06,25.34 epsg=1152 name="Hu Tzu Shan 1950 to WGS 84 (1)" operation=geocentric_translations tx=-637.0 ty=-549.0 tz=-203.0

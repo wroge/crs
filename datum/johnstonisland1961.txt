@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=-169.59,16.67,-169.47,16.79 operation=geocentric_translations tx=189.0 ty=-79.0 tz=-202.0
+spheroid=international1924 epsg=6725
+accuracy=44.0 bbox=-169.59,16.67,-169.47,16.79 epsg=15809 name="Johnston Island 1961 to WGS 84 (1)" operation=geocentric_translations tx=189.0 ty=-79.0 tz=-202.0

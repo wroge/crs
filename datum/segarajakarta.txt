@@ -1,2 +1,2 @@
-spheroid=bessel1841
-accuracy=0.0 bbox=114.55,-4.24,119.06,4.29 target=segara operation=longitude_rotation lon=106.807719444444
+spheroid=bessel1841 epsg=6820
+accuracy=0.0 bbox=114.55,-4.24,119.06,4.29 epsg=1883 name="Segara (Jakarta) to Segara (1)" target=segara operation=longitude_rotation lon=106.807719444444

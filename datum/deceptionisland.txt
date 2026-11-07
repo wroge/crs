@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=35.0 bbox=-60.89,-63.08,-60.35,-62.82 operation=geocentric_translations tx=260.0 ty=12.0 tz=-147.0
+spheroid=clarke1880rgs epsg=6736
+accuracy=35.0 bbox=-60.89,-63.08,-60.35,-62.82 epsg=15812 name="Deception Island to WGS 84 (1)" operation=geocentric_translations tx=260.0 ty=12.0 tz=-147.0

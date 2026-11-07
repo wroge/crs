@@ -1,1 +1,1 @@
-spheroid=krassowsky1940
+spheroid=krassowsky1940 epsg=1045

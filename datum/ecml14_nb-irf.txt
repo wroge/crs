@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.0 bbox=-1.9,54.85,-1.3,55.3 target=etrs89 operation=horizontal_grid grid=TN15-ETRS89-to-ECML14_NB-IRF.gsb inverse
+spheroid=grs1980 epsg=1310
+accuracy=0.0 bbox=-1.9,54.85,-1.3,55.3 name="Inverse of ETRS89 to ECML14_NB-IRF (1)" target=etrs89 operation=horizontal_grid grid=TN15-ETRS89-to-ECML14_NB-IRF.gsb inverse

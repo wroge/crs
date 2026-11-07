@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=1.0 bbox=41.08,8.95,57.96,19 operation=identity
+spheroid=wgs84 epsg=6163
+accuracy=1.0 bbox=41.08,8.95,57.96,19 epsg=1540 name="Yemen NGN96 to WGS 84 (1)" operation=identity

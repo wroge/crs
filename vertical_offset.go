@@ -5,7 +5,7 @@ import (
 )
 
 type VerticalOffset struct {
-	Dh float64
+	Dh float64 `json:"dh"`
 }
 
 func (o VerticalOffset) String() string {
@@ -24,9 +24,11 @@ func (o VerticalOffset) FromTarget(source, target Spheroid, lon0, lat0, h0 float
 }
 
 type VerticalOffsetAndSlope struct {
-	Lat0, Lon0         float64
-	Dh                 float64
-	SlopeLat, SlopeLon float64 // arc-seconds
+	Lat0     float64 `json:"lat0"`
+	Lon0     float64 `json:"lon0"`
+	Dh       float64 `json:"dh"`
+	SlopeLat float64 `json:"slope_lat"` // arc-seconds
+	SlopeLon float64 `json:"slope_lon"` // arc-seconds
 }
 
 func (o VerticalOffsetAndSlope) String() string {

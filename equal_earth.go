@@ -7,7 +7,9 @@ import (
 // EqualEarth is EPSG method 1078 (PROJ +proj=eqearth).
 // Formulas: IOGP Guidance Note 7-2 §3.4.4.
 type EqualEarth struct {
-	Lonf, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs EqualEarth) String() string {

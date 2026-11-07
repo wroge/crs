@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=-14.46,-8.03,-14.24,-7.83 operation=geocentric_translations tx=-205.0 ty=107.0 tz=53.0
+spheroid=international1924 epsg=6712
+accuracy=44.0 bbox=-14.46,-8.03,-14.24,-7.83 epsg=15797 name="Ascension Island 1958 to WGS 84 (1)" operation=geocentric_translations tx=-205.0 ty=107.0 tz=53.0

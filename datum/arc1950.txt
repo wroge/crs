@@ -1,8 +1,8 @@
-spheroid=clarke1880arc
-accuracy=7.0 bbox=19.99,-26.88,29.38,-17.78 operation=geocentric_translations tx=-138.0 ty=-105.0 tz=-289.0
-accuracy=17.0 bbox=25.23,-22.42,33.08,-15.61 operation=geocentric_translations tx=-145.0 ty=-97.0 tz=-292.0
-accuracy=26.0 bbox=30.79,-27.32,32.14,-25.72 operation=geocentric_translations tx=-134.0 ty=-105.0 tz=-295.0
-accuracy=27.0 bbox=32.68,-17.14,35.93,-9.37 operation=geocentric_translations tx=-161.0 ty=-73.0 tz=-317.0
-accuracy=29.0 bbox=32.68,-17.14,35.93,-9.37 operation=geocentric_translations tx=-179.0 ty=-81.0 tz=-314.0
-accuracy=41.0 bbox=21.99,-18.08,33.71,-8.19 operation=geocentric_translations tx=-147.0 ty=-74.0 tz=-283.0
-accuracy=44.0 bbox=19.99,-30.66,35.93,-8.19 operation=geocentric_translations tx=-143.0 ty=-90.0 tz=-294.0
+spheroid=clarke1880arc epsg=6209
+accuracy=7.0 bbox=19.99,-26.88,29.38,-17.78 epsg=1114 name="Arc 1950 to WGS 84 (2)" operation=geocentric_translations tx=-138.0 ty=-105.0 tz=-289.0
+accuracy=17.0 bbox=25.23,-22.42,33.08,-15.61 epsg=6906 name="Arc 1950 to WGS 84 (10)" operation=geocentric_translations tx=-145.0 ty=-97.0 tz=-292.0
+accuracy=26.0 bbox=30.79,-27.32,32.14,-25.72 epsg=1118 name="Arc 1950 to WGS 84 (6)" operation=geocentric_translations tx=-134.0 ty=-105.0 tz=-295.0
+accuracy=27.0 bbox=32.68,-17.14,35.93,-9.37 epsg=1117 name="Arc 1950 to WGS 84 (5)" operation=geocentric_translations tx=-161.0 ty=-73.0 tz=-317.0
+accuracy=29.0 bbox=32.68,-17.14,35.93,-9.37 epsg=6904 name="Arc 1950 to WGS 84 (11)" operation=geocentric_translations tx=-179.0 ty=-81.0 tz=-314.0
+accuracy=41.0 bbox=21.99,-18.08,33.71,-8.19 epsg=1120 name="Arc 1950 to WGS 84 (8)" operation=geocentric_translations tx=-147.0 ty=-74.0 tz=-283.0
+accuracy=44.0 bbox=19.99,-30.66,35.93,-8.19 epsg=1113 name="Arc 1950 to WGS 84 (1)" operation=geocentric_translations tx=-143.0 ty=-90.0 tz=-294.0

@@ -1,2 +1,2 @@
-spheroid=bessel1841
-accuracy=999 bbox=118.71,-6.54,120.78,-1.88 operation=geocentric_translations tx=-587.8 ty=519.75 tz=145.76
+spheroid=bessel1841 epsg=6257
+accuracy=999 bbox=118.71,-6.54,120.78,-1.88 epsg=1837 name="Makassar to WGS 84 (1)" operation=geocentric_translations tx=-587.8 ty=519.75 tz=145.76

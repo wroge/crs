@@ -1,6 +1,10 @@
 package crs
 
-import "fmt"
+import (
+	"encoding/json"
+	"fmt"
+	"strconv"
+)
 
 type Operation interface {
 	ToTarget(source, target Spheroid, lon, lat, h float64) (float64, float64, float64, error)
@@ -8,10 +12,12 @@ type Operation interface {
 }
 
 type Transformation struct {
-	Target      *Datum
-	Accuracy    float64
-	BoundingBox BoundingBox
-	Operation   Operation
+	EPSG        int         `json:"epsg,omitempty"`
+	Name        string      `json:"name,omitempty"`
+	Target      *Datum      `json:"target"`
+	Accuracy    float64     `json:"accuracy"`
+	BoundingBox BoundingBox `json:"bbox"`
+	Operation   Operation   `json:"operation"`
 }
 
 func (t Transformation) requireTarget() error {
@@ -25,12 +31,47 @@ func (t Transformation) requireTarget() error {
 }
 
 func (t Transformation) String() string {
-	return build("").addAll(
+	b := build("").addAll(
 		"operation", t.Operation,
 		"target", t.Target.Name,
 		"accuracy", t.Accuracy,
 		"bbox", t.BoundingBox,
-	).String()
+	)
+	if t.EPSG != 0 {
+		b = b.add("epsg", strconv.Itoa(t.EPSG))
+	}
+	if t.Name != "" {
+		b = b.add("name", quoteToken(t.Name))
+	}
+	return b.String()
+}
+
+// MarshalJSON encodes one hop. Target is the datum name, not the datum value,
+// so encoding does not follow the datum graph.
+func (t Transformation) MarshalJSON() ([]byte, error) {
+	target := ""
+	if t.Target != nil {
+		target = t.Target.Name
+	}
+	var operation any
+	if t.Operation != nil {
+		operation = jsonType{t.Operation}
+	}
+	return json.Marshal(struct {
+		EPSG        int         `json:"epsg,omitempty"`
+		Name        string      `json:"name,omitempty"`
+		Target      string      `json:"target"`
+		Accuracy    float64     `json:"accuracy"`
+		BoundingBox BoundingBox `json:"bbox"`
+		Operation   any         `json:"operation"`
+	}{
+		EPSG:        t.EPSG,
+		Name:        t.Name,
+		Target:      target,
+		Accuracy:    t.Accuracy,
+		BoundingBox: t.BoundingBox,
+		Operation:   operation,
+	})
 }
 
 func (t Transformation) ToWGS84(source Spheroid, lon, lat, h float64) (float64, float64, float64, error) {

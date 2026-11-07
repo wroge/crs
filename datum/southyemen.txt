@@ -1,2 +1,2 @@
-spheroid=krassowsky1940
-accuracy=5.0 bbox=43.37,12.54,53.14,19 operation=geocentric_translations tx=-76.0 ty=-138.0 tz=67.0
+spheroid=krassowsky1940 epsg=6164
+accuracy=5.0 bbox=43.37,12.54,53.14,19 epsg=1682 name="South Yemen to WGS 84 (1)" operation=geocentric_translations tx=-76.0 ty=-138.0 tz=67.0

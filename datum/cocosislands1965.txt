@@ -1,2 +1,2 @@
-spheroid=australiannationalspheroid
-accuracy=44.0 bbox=96.76,-12.27,96.99,-11.76 operation=geocentric_translations tx=-491.0 ty=-22.0 tz=435.0
+spheroid=australiannationalspheroid epsg=6708
+accuracy=44.0 bbox=96.76,-12.27,96.99,-11.76 epsg=15794 name="Cocos Islands 1965 to WGS 84 (1)" operation=geocentric_translations tx=-491.0 ty=-22.0 tz=435.0

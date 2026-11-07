@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=10.0 bbox=20.26,43.62,29.74,48.27 operation=geocentric_translations tx=103.25 ty=-100.4 tz=-307.19
+spheroid=international1924 epsg=6316
+accuracy=10.0 bbox=20.26,43.62,29.74,48.27 epsg=1995 name="Dealul Piscului 1930 to WGS 84 (1)" operation=geocentric_translations tx=103.25 ty=-100.4 tz=-307.19

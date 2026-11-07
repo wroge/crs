@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=42.0 bbox=8.37,3.14,9.02,3.82 operation=geocentric_translations tx=-235.0 ty=-110.0 tz=393.0
+spheroid=international1924 epsg=1136
+accuracy=42.0 bbox=8.37,3.14,9.02,3.82 epsg=6912 name="Bioko to WGS 84 (1)" operation=geocentric_translations tx=-235.0 ty=-110.0 tz=393.0

@@ -1,2 +1,2 @@
-spheroid=bessel1841
-accuracy=0.0 bbox=5.95,45.81,10.5,47.81 target=ch1903 operation=longitude_rotation lon=7.43958333333333
+spheroid=bessel1841 epsg=6801
+accuracy=0.0 bbox=5.95,45.81,10.5,47.81 epsg=1765 name="CH1903 (Bern) to CH1903 (1)" target=ch1903 operation=longitude_rotation lon=7.43958333333333

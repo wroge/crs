@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.05 bbox=-4.5,59.05,-4.3,59.13 target=etrs89 operation=vertical_grid grid=OSTN02_OSGM02_GB.txt
+spheroid=grs1980 epsg=5142
+accuracy=0.05 bbox=-4.5,59.05,-4.3,59.13 epsg=10034 name="ETRS89 to Sule Skerry height (1)" target=etrs89 operation=vertical_grid grid=OSTN02_OSGM02_GB.txt

@@ -5,7 +5,11 @@ import (
 )
 
 type PolarStereographicA struct {
-	Lonf, Latf, Scale, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Scale  float64 `json:"scale"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs PolarStereographicA) String() string {
@@ -38,7 +42,10 @@ func (cs PolarStereographicA) ToGeographic(s Spheroid, east, north, h float64) (
 }
 
 type PolarStereographicB struct {
-	Lonf, Latf, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs PolarStereographicB) String() string {
@@ -71,7 +78,10 @@ func (cs PolarStereographicB) ToGeographic(s Spheroid, east, north, h float64) (
 // PolarStereographicC is EPSG method 9830.
 // Latf is the standard parallel (latitude of false origin); FE/FN apply there, not at the pole.
 type PolarStereographicC struct {
-	Lonf, Latf, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs PolarStereographicC) String() string {

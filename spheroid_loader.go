@@ -17,7 +17,7 @@ func RegisterSpheroid(s Spheroid) {
 	spheroidStore.Store(s.Name, s)
 }
 
-func loadSpheroid(name string) (s Spheroid, err error) {
+func LoadSpheroid(name string) (s Spheroid, err error) {
 	name = strings.ToLower(strings.TrimSpace(name))
 
 	v, ok := spheroidStore.Load(name)
@@ -33,7 +33,7 @@ func loadSpheroid(name string) (s Spheroid, err error) {
 
 	file, err := spheroidDir.Open(fmt.Sprintf("spheroid/%s.txt", name))
 	if err != nil {
-		return s, err
+		return s, fmt.Errorf("spheroid not found: %s", name)
 	}
 
 	data, err := io.ReadAll(file)

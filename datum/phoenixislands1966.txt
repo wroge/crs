@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=26.0 bbox=-174.6,-4.76,-170.66,-2.68 operation=geocentric_translations tx=298.0 ty=-304.0 tz=-375.0
+spheroid=international1924 epsg=6716
+accuracy=26.0 bbox=-174.6,-4.76,-170.66,-2.68 epsg=15803 name="Phoenix Islands 1966 to WGS 84 (1)" operation=geocentric_translations tx=298.0 ty=-304.0 tz=-375.0

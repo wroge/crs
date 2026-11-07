@@ -2,6 +2,7 @@ package crs
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"testing"
 )
@@ -85,7 +86,7 @@ func datumHops(fromCode, toCode int, lon, lat, epoch float64) (string, error) {
 		}
 		e := cands[0]
 		op := "?"
-		owner, err := loadDatum(e.key.owner)
+		owner, err := LoadDatum(e.key.owner)
 		if err == nil && e.key.index >= 0 && e.key.index < len(owner.Transformations) {
 			op = fmt.Sprint(owner.Transformations[e.key.index].Operation)
 			if e.inverse {
@@ -95,4 +96,102 @@ func datumHops(fromCode, toCode int, lon, lat, epoch float64) (string, error) {
 		parts = append(parts, path[i]+" -> "+path[i+1]+" ("+op+")")
 	}
 	return strings.Join(parts, " | "), nil
+}
+
+func TestRestrictEmptyIsNotHub(t *testing.T) {
+	bd72, err := LoadDatum("bd72")
+	if err != nil {
+		t.Fatal(err)
+	}
+	outside, err := bd72.Restrict(BoundingBox{MinLon: 10, MinLat: 50, MaxLon: 11, MaxLat: 51})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(outside.Transformations) != 0 {
+		t.Fatalf("kept %d operations", len(outside.Transformations))
+	}
+
+	const lon, lat = 4.35, 50.85
+	wantLon, wantLat, wantH, err := bd72.TransformTo(WGS84, lon, lat, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gotLon, gotLat, gotH, err := outside.TransformTo(WGS84, lon, lat, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(gotLon-wantLon) > 1e-9 || math.Abs(gotLat-wantLat) > 1e-9 || math.Abs(gotH-wantH) > 1e-6 {
+		t.Fatalf("restricted (%v,%v,%v) want (%v,%v,%v)", gotLon, gotLat, gotH, wantLon, wantLat, wantH)
+	}
+}
+
+func TestTransformationTieKeepsFileOrder(t *testing.T) {
+	bd72, err := LoadDatum("bd72")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var bd72Codes []int
+	for _, tr := range bd72.Transformations {
+		bd72Codes = append(bd72Codes, tr.EPSG)
+	}
+	if len(bd72Codes) < 2 || bd72Codes[0] != 15929 || bd72Codes[1] != 1609 {
+		t.Fatalf("bd72 order %v", bd72Codes)
+	}
+
+	ntf, err := LoadDatum("ntfparis")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ntfCodes []int
+	for _, tr := range ntf.Transformations {
+		ntfCodes = append(ntfCodes, tr.EPSG)
+	}
+	if len(ntfCodes) < 2 || ntfCodes[0] != 1763 || ntfCodes[1] != 1764 {
+		t.Fatalf("ntfparis order %v", ntfCodes)
+	}
+}
+
+func TestRegisterDatumReversePath(t *testing.T) {
+	bd72, err := LoadDatum("bd72")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := bd72.TransformTo(WGS84, 4.35, 50.85, 0); err != nil {
+		t.Fatal(err)
+	}
+
+	custom := Datum{
+		Name:     "CustomRegister",
+		Spheroid: WGS84.Spheroid,
+		Transformations: []Transformation{{
+			EPSG:        1,
+			Name:        "custom to wgs84",
+			Target:      &WGS84,
+			Accuracy:    1,
+			BoundingBox: World,
+			Operation:   PositionVector{Tx: 100},
+		}},
+	}
+	RegisterDatum(custom)
+
+	loaded, err := LoadDatum("customregister")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Name != "customregister" || len(loaded.Transformations) != 1 {
+		t.Fatalf("loaded %+v", loaded)
+	}
+
+	const lon, lat = 10.0, 50.0
+	movedLon, movedLat, movedH, err := loaded.TransformTo(WGS84, lon, lat, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backLon, backLat, backH, err := WGS84.TransformTo(loaded, movedLon, movedLat, movedH)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(backLon-lon) > 1e-7 || math.Abs(backLat-lat) > 1e-7 || math.Abs(backH) > 1e-4 {
+		t.Fatalf("round trip (%v,%v,%v)", backLon, backLat, backH)
+	}
 }

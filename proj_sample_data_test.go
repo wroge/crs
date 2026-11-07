@@ -12,7 +12,6 @@
 //	hotine_oblique_mercator_a  max 8.706e-09
 //	hyperbolic_cassini_soldner  max 2.022e-07
 //	laborde_oblique_mercator  max 2.374e-09
-//	lambert_conformal_conic_2sp_belgium  max 762.5
 //	new_zealand_map_grid  max 5.821e-09
 package crs
 
@@ -104,8 +103,6 @@ func init() {
 		{name: "lambert_conformal_conic_2sp/3033/south", conv: "lambert_conformal_conic_2sp", from: 4326, to: 3033, inA: 85.25, inB: -67, wantA: 6659211.4846, wantB: 3977782.46045, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_conformal_conic_2sp/5925/wrap", conv: "lambert_conformal_conic_2sp", from: 4326, to: 5925, inA: 177, inB: 81.005, wantA: 0, wantB: -34778.6508336, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_conformal_conic_2sp/5925/wrap", conv: "lambert_conformal_conic_2sp", from: 4326, to: 5925, inA: 163.5, inB: 82.8065, wantA: -186704.324858, wantB: 187757.875904, wantC: 0, tol: 0.01, deg: false, edge: false},
-		{name: "lambert_conformal_conic_2sp_belgium/31300/edge5", conv: "lambert_conformal_conic_2sp_belgium", from: 4313, to: 31300, inA: 2.695, inB: 49.6005, wantA: 29859.2496126, wantB: 33364.5149454, wantC: 0, tol: 953.13, deg: false, edge: true},
-		{name: "lambert_conformal_conic_2sp_belgium/31300/edge95", conv: "lambert_conformal_conic_2sp_belgium", from: 4313, to: 31300, inA: 6.205, inB: 51.4095, wantA: 278584.70224, wantB: 234853.166631, wantC: 0, tol: 917.4, deg: false, edge: true},
 		{name: "lambert_conformal_conic_2sp_michigan/6201/normal", conv: "lambert_conformal_conic_2sp_michigan", from: 4267, to: 6201, inA: -84.665, inB: 44.86, wantA: 583387.307996, wantB: 171553.419546, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_conformal_conic_2sp_michigan/6201/normal", conv: "lambert_conformal_conic_2sp_michigan", from: 4267, to: 6201, inA: -85.3835, inB: 45.178, wantA: 527058.902259, wantB: 207372.277602, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_cylindrical_equal_area/6933/normal", conv: "lambert_cylindrical_equal_area", from: 4326, to: 6933, inA: 0, inB: 0, wantA: 0, wantB: 0, wantC: 0, tol: 0.01, deg: false, edge: false},
@@ -159,9 +156,10 @@ func init() {
 		{name: "transverse_mercator/32700/zone1", conv: "transverse_mercator", from: 4326, to: 32700, inA: -179, inB: -20, wantA: 1290756.77016, wantB: 7787269.28485, wantC: 0, tol: 0.01, deg: false, edge: false},
 	}
 	projUncompared = map[string]string{
-		"bonne_south_orientated":       "PROJ 9.8 Unsupported conversion method: Bonne (South Orientated)",
-		"lambert_conic_near_conformal": "PROJ 9.8 Unsupported conversion method: Lambert Conic Near-Conformal",
-		"polar_stereographic_c":        "PROJ 9.8 Unsupported conversion method: Polar Stereographic (variant C)",
-		"tunisia_mining_grid":          "PROJ 9.8 Unsupported conversion method: Tunisia Mining Grid",
+		"bonne_south_orientated":              "PROJ 9.8 Unsupported conversion method: Bonne (South Orientated)",
+		"lambert_conformal_conic_2sp_belgium": "Guidance Note 7-2 §3.1.1.4; PROJ 9.8 omits the 29.2985 arcsecond term of EPSG:9803",
+		"lambert_conic_near_conformal":        "PROJ 9.8 Unsupported conversion method: Lambert Conic Near-Conformal",
+		"polar_stereographic_c":               "PROJ 9.8 Unsupported conversion method: Polar Stereographic (variant C)",
+		"tunisia_mining_grid":                 "PROJ 9.8 Unsupported conversion method: Tunisia Mining Grid",
 	}
 }

@@ -1,2 +1,2 @@
-spheroid=krassowsky1940
-accuracy=5.0 bbox=100.09,13.92,107.64,22.5 operation=geocentric_translations tx=44.585 ty=-131.212 tz=-39.544
+spheroid=krassowsky1940 epsg=6678
+accuracy=5.0 bbox=100.09,13.92,107.64,22.5 epsg=1065 name="Lao 1997 to WGS 84 (1)" operation=geocentric_translations tx=44.585 ty=-131.212 tz=-39.544

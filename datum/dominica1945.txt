@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=10.0 bbox=-61.55,15.14,-61.2,15.69 operation=geocentric_translations tx=725.0 ty=685.0 tz=536.0
+spheroid=clarke1880rgs epsg=6602
+accuracy=10.0 bbox=-61.55,15.14,-61.2,15.69 epsg=1442 name="Dominica 1945 to WGS 84 (1)" operation=geocentric_translations tx=725.0 ty=685.0 tz=536.0

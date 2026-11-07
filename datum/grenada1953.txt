@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=10.0 bbox=-61.84,11.94,-61.54,12.29 operation=geocentric_translations tx=72.0 ty=213.7 tz=93.0
+spheroid=clarke1880rgs epsg=6603
+accuracy=10.0 bbox=-61.84,11.94,-61.54,12.29 epsg=1443 name="Grenada 1953 to WGS 84 (1)" operation=geocentric_translations tx=72.0 ty=213.7 tz=93.0

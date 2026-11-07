@@ -1,3 +1,3 @@
-spheroid=grs1980
-accuracy=1.0 bbox=47.78,29.17,48.16,29.45 operation=coordinate_frame tx=226.702 ty=-193.337 tz=-35.371 rx=2.229 ry=4.391 rz=-9.238 ds=0.9798
-accuracy=1.0 bbox=47.78,29.17,48.16,29.45 operation=geocentric_translations tx=-20.8 ty=11.3 tz=2.4
+spheroid=grs1980 epsg=6319
+accuracy=1.0 bbox=47.78,29.17,48.16,29.45 epsg=1062 name="Kudams to WGS 84 (2)" operation=coordinate_frame tx=226.702 ty=-193.337 tz=-35.371 rx=2.229 ry=4.391 rz=-9.238 ds=0.9798
+accuracy=1.0 bbox=47.78,29.17,48.16,29.45 epsg=1061 name="Kudams to WGS 84 (1)" operation=geocentric_translations tx=-20.8 ty=11.3 tz=2.4

@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=1 bbox=122.38,17.09,157.65,46.05 operation=identity
+spheroid=grs1980 epsg=1128
+accuracy=1 bbox=122.38,17.09,157.65,46.05 name="JGD2011 to WGS 84 (1)" operation=identity

@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=0.5 bbox=52.5,27.39,52.71,27.61 operation=geocentric_translations tx=-133.63 ty=-157.5 tz=-158.62
+spheroid=international1924 epsg=6153
+accuracy=0.5 bbox=52.5,27.39,52.71,27.61 epsg=1512 name="Rassadiran to WGS 84 (1)" operation=geocentric_translations tx=-133.63 ty=-157.5 tz=-158.62

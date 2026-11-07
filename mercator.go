@@ -7,7 +7,11 @@ import (
 // MercatorA is EPSG method 9804 (PROJ +proj=merc with k / 1SP).
 // Latf is unused in the formulas (natural origin is on the equator).
 type MercatorA struct {
-	Lonf, Latf, Scale, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Scale  float64 `json:"scale"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs MercatorA) String() string {
@@ -38,7 +42,10 @@ func (cs MercatorA) ToGeographic(s Spheroid, east, north, h float64) (float64, f
 // MercatorB is EPSG method 9805 (PROJ +proj=merc with lat_ts / 2SP).
 // Sp1 is the latitude of the first standard parallel; k0 is derived from it.
 type MercatorB struct {
-	Lonf, Sp1, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Sp1    float64 `json:"sp1"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs MercatorB) String() string {

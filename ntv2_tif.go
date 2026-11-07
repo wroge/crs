@@ -658,6 +658,6 @@ func parseGDALMetadata(s string) map[string]string {
 	for _, m := range gdalItemRE.FindAllStringSubmatch(s, -1) {
 		out[m[1]] = strings.TrimSpace(m[2])
 	}
-	
+
 	return out
 }

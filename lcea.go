@@ -5,7 +5,10 @@ import (
 )
 
 type LambertCylindricalEqualArea struct {
-	Lonf, Sp1, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Sp1    float64 `json:"sp1"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs LambertCylindricalEqualArea) String() string {
@@ -43,7 +46,10 @@ func (cs LambertCylindricalEqualArea) ToGeographic(s Spheroid, east, north, h fl
 }
 
 type LambertCylindricalEqualAreaSpherical struct {
-	Lonf, Sp1, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Sp1    float64 `json:"sp1"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs LambertCylindricalEqualAreaSpherical) String() string {

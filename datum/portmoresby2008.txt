@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=0.11 bbox=144.4,-10.42,149.67,-6.67 target=egm2008geoid operation=vertical_offset dh=0.93
+spheroid=wgs84 epsg=1172
+accuracy=0.11 bbox=144.4,-10.42,149.67,-6.67 epsg=7874 name="EGM2008 height to POM08 height (1)" target=egm2008geoid operation=vertical_offset dh=0.93

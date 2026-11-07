@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=-16.11,29.98,-15.79,30.21 operation=geocentric_translations tx=-289.0 ty=-124.0 tz=60.0
+spheroid=international1924 epsg=6616
+accuracy=44.0 bbox=-16.11,29.98,-15.79,30.21 epsg=1965 name="Selvagem Grande to WGS 84 (1)" operation=geocentric_translations tx=-289.0 ty=-124.0 tz=60.0

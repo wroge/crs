@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=1 bbox=-63.66,14.08,-57.52,18.54 operation=identity
+spheroid=grs1980 epsg=1073
+accuracy=1 bbox=-63.66,14.08,-57.52,18.54 name="RGAF09 to WGS 84 (1)" operation=identity

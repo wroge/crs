@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=0.11 bbox=140.85,-9.35,144.01,-5 target=egm2008geoid operation=vertical_offset dh=3.0
+spheroid=wgs84 epsg=1151
+accuracy=0.11 bbox=140.85,-9.35,144.01,-5 epsg=7654 name="EGM2008 height to Kiunga height (1)" target=egm2008geoid operation=vertical_offset dh=3.0

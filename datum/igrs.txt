@@ -1,2 +1,3 @@
-spheroid=grs1980
-accuracy=1 bbox=38.79,29.06,48.75,37.39 operation=identity
+spheroid=grs1980 epsg=1029
+accuracy=1 bbox=38.79,29.06,48.75,37.39 name="IGRS to WGS 84 (1)" operation=identity
+accuracy=1.05 bbox=38.79,29.06,48.75,37.39 epsg=3894 name="IGRS to WGS 84 (1)" operation=identity

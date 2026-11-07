@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=2 bbox=-180,-90,180,90 operation=identity
+spheroid=wgs84 epsg=1383
+accuracy=2 bbox=-180,-90,180,90 name="Inverse of WGS 84 to WGS 84 (G2296)" operation=identity

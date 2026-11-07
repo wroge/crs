@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=5.0 bbox=12.17,-6.04,16.28,-4.28 operation=geocentric_translations tx=-79.9 ty=-158.0 tz=-168.9
+spheroid=clarke1880rgs epsg=6701
+accuracy=5.0 bbox=12.17,-6.04,16.28,-4.28 epsg=15787 name="IGCB 1955 to WGS 84 (1)" operation=geocentric_translations tx=-79.9 ty=-158.0 tz=-168.9

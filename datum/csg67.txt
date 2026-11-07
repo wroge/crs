@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=10.0 bbox=-54.45,3.43,-51.61,5.81 operation=geocentric_translations tx=-186.0 ty=230.0 tz=110.0
+spheroid=international1924 epsg=6623
+accuracy=10.0 bbox=-54.45,3.43,-51.61,5.81 epsg=1906 name="CSG67 to WGS 84 (1)" operation=geocentric_translations tx=-186.0 ty=230.0 tz=110.0

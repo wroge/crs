@@ -5,7 +5,12 @@ import (
 )
 
 type LabordeObliqueMercator struct {
-	Lonf, Latf, Alpha, Scale, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Alpha  float64 `json:"azimuth"`
+	Scale  float64 `json:"scale"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs LabordeObliqueMercator) String() string {

@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=1.0 bbox=-68.83,28.91,-60.7,35.73 operation=identity
+spheroid=wgs84 epsg=6762
+accuracy=1.0 bbox=-68.83,28.91,-60.7,35.73 epsg=15971 name="BDA2000 to WGS 84 (1)" operation=identity

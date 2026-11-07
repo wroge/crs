@@ -5,7 +5,11 @@ import (
 )
 
 type EquidistantCylindrical struct {
-	Lonf, Latf, Sp1, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Sp1    float64 `json:"sp1"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs EquidistantCylindrical) String() string {

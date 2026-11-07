@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=1 bbox=-84.68,-21.05,-68.67,-0.03 operation=identity
+spheroid=grs1980 epsg=1067
+accuracy=1 bbox=-84.68,-21.05,-68.67,-0.03 name="Peru96 to WGS 84 (1)" operation=identity

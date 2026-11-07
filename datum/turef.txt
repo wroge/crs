@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=1 bbox=25.62,34.42,44.83,43.45 operation=identity
+spheroid=grs1980 epsg=1057
+accuracy=1 bbox=25.62,34.42,44.83,43.45 name="TUREF to WGS 84 (1)" operation=identity

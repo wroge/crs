@@ -5,11 +5,11 @@ import (
 )
 
 type LambertConformalConic struct {
-	Lonf   float64
-	Latf   float64
-	Scale  float64
-	Eastf  float64
-	Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Scale  float64 `json:"scale"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs LambertConformalConic) String() string {

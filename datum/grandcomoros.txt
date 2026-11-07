@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=999 bbox=43.16,-11.99,43.55,-11.31 operation=geocentric_translations tx=-963.0 ty=510.0 tz=-359.0
+spheroid=international1924 epsg=6646
+accuracy=999 bbox=43.16,-11.99,43.55,-11.31 epsg=5521 name="Grand Comoros to WGS 84 (1)" operation=geocentric_translations tx=-963.0 ty=510.0 tz=-359.0

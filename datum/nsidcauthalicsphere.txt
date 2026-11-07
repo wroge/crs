@@ -1,1 +1,1 @@
-spheroid=international1924authalicsphere
+spheroid=international1924authalicsphere epsg=1360

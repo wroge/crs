@@ -5,13 +5,13 @@ import (
 )
 
 type PositionVector struct {
-	Tx float64
-	Ty float64
-	Tz float64
-	Rx float64
-	Ry float64
-	Rz float64
-	Ds float64
+	Tx float64 `json:"tx"`
+	Ty float64 `json:"ty"`
+	Tz float64 `json:"tz"`
+	Rx float64 `json:"rx"`
+	Ry float64 `json:"ry"`
+	Rz float64 `json:"rz"`
+	Ds float64 `json:"ds"`
 }
 
 func (pc PositionVector) String() string {

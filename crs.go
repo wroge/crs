@@ -3,16 +3,17 @@
 package crs
 
 import (
+	"encoding/json"
 	"fmt"
 )
 
-type Func func(float64, float64, float64) (float64, float64, float64, error)
+type TransformFunc func(float64, float64, float64) (float64, float64, float64, error)
 
-func (f Func) Round(dec int) Func {
+func (f TransformFunc) Round(dec int) TransformFunc {
 	return f.RoundAxis(dec, dec, dec)
 }
 
-func (f Func) RoundAxis(decA, decB, decC int) Func {
+func (f TransformFunc) RoundAxis(decA, decB, decC int) TransformFunc {
 	return func(a, b, c float64) (float64, float64, float64, error) {
 		a, b, c, err := f(a, b, c)
 
@@ -25,14 +26,14 @@ type Conversion interface {
 	FromGeographic(s Spheroid, lon, lat, h float64) (a, b, c float64)
 }
 
-type CoordinateReferenceSystem struct {
-	Conversion  Conversion
-	Datum       Datum
-	BoundingBox BoundingBox
-	Unit        Unit
+type CRS struct {
+	Conversion  Conversion  `json:"conversion"`
+	Datum       Datum       `json:"datum"`
+	BoundingBox BoundingBox `json:"bbox"`
+	Unit        Unit        `json:"unit"`
 }
 
-func (crs CoordinateReferenceSystem) String() string {
+func (crs CRS) String() string {
 	return build("").addAll(
 		"conversion", crs.Conversion,
 		"bbox", crs.BoundingBox,
@@ -41,23 +42,43 @@ func (crs CoordinateReferenceSystem) String() string {
 	).String()
 }
 
+// MarshalJSON encodes the system. The conversion keeps its concrete type name.
+// Datum transformations encode through Transformation.MarshalJSON, so a target datum is only its name.
+func (crs CRS) MarshalJSON() ([]byte, error) {
+	var conversion any
+	if crs.Conversion != nil {
+		conversion = jsonType{crs.Conversion}
+	}
+	return json.Marshal(struct {
+		Conversion  any         `json:"conversion"`
+		Datum       Datum       `json:"datum"`
+		BoundingBox BoundingBox `json:"bbox"`
+		Unit        Unit        `json:"unit"`
+	}{
+		Conversion:  conversion,
+		Datum:       crs.Datum,
+		BoundingBox: crs.BoundingBox,
+		Unit:        crs.Unit,
+	})
+}
+
 // WithUnit returns a copy of crs that expects/returns coordinates in u.
 // Projection parameters and internal maths stay in metres/degrees.
-func (crs CoordinateReferenceSystem) WithUnit(u Unit) CoordinateReferenceSystem {
+func (crs CRS) WithUnit(u Unit) CRS {
 	crs.Unit = u
 
 	return crs
 }
 
-func (crs CoordinateReferenceSystem) TransformTo(to CoordinateReferenceSystem) (Func, error) {
+func (crs CRS) TransformTo(to CRS) (TransformFunc, error) {
 	var err error
 
-	crs, err = crs.Intersects(to.BoundingBox)
+	crs, err = crs.Restrict(to.BoundingBox)
 	if err != nil {
 		return nil, err
 	}
 
-	to, err = to.Intersects(crs.BoundingBox)
+	to, err = to.Restrict(crs.BoundingBox)
 	if err != nil {
 		return nil, err
 	}
@@ -111,8 +132,8 @@ func (crs CoordinateReferenceSystem) TransformTo(to CoordinateReferenceSystem) (
 	}, nil
 }
 
-func (crs CoordinateReferenceSystem) Intersects(bbox ...BoundingBox) (CoordinateReferenceSystem, error) {
-	datum, err := crs.Datum.Intersects(bbox...)
+func (crs CRS) Restrict(bbox ...BoundingBox) (CRS, error) {
+	datum, err := crs.Datum.Restrict(bbox...)
 	if err != nil {
 		return crs, err
 	}
@@ -123,48 +144,49 @@ func (crs CoordinateReferenceSystem) Intersects(bbox ...BoundingBox) (Coordinate
 }
 
 // AtEpoch evaluates time-dependent datum operations at the given coordinate epoch
-// (decimal year), mirroring Intersects as a pre-Transform datum rewrite.
+// (decimal year), mirroring Restrict as a pre-Transform datum rewrite.
 // Time-specific Helmerts are only kept when epoch matches their transformation epoch.
-func (crs CoordinateReferenceSystem) AtEpoch(epoch float64) CoordinateReferenceSystem {
+func (crs CRS) AtEpoch(epoch float64) CRS {
 	crs.Datum = crs.Datum.AtEpoch(epoch)
 
 	return crs
 }
 
-type CRS interface {
-	CoordinateReferenceSystem | int | string
+// Definition is an EPSG code, a definition string, or a CRS value.
+type Definition interface {
+	CRS | int | string
 }
 
-func Load[C CRS](crs C, intersects ...BoundingBox) (CoordinateReferenceSystem, error) {
-	switch c := any(crs).(type) {
+func Load[D Definition](def D, bbox ...BoundingBox) (CRS, error) {
+	switch c := any(def).(type) {
 	case int:
 		out, err := loadEPSG(c)
 		if err != nil {
-			return CoordinateReferenceSystem{}, err
+			return CRS{}, err
 		}
 
-		return out.Intersects(intersects...)
+		return out.Restrict(bbox...)
 	case string:
-		out, err := parseCoordinateReferenceSystem(c)
+		out, err := parseCRS(c)
 		if err != nil {
-			return CoordinateReferenceSystem{}, err
+			return CRS{}, err
 		}
 
-		return out.Intersects(intersects...)
-	case CoordinateReferenceSystem:
-		return c.Intersects(intersects...)
+		return out.Restrict(bbox...)
+	case CRS:
+		return c.Restrict(bbox...)
 	}
 
-	return CoordinateReferenceSystem{}, fmt.Errorf("invalid crs")
+	return CRS{}, fmt.Errorf("invalid crs")
 }
 
-func Transform[F, T CRS](from F, to T, intersects ...BoundingBox) (Func, error) {
-	fromCRS, err := Load(from, intersects...)
+func Transform[F, T Definition](from F, to T) (TransformFunc, error) {
+	fromCRS, err := Load(from)
 	if err != nil {
 		return nil, err
 	}
 
-	toCRS, err := Load(to, intersects...)
+	toCRS, err := Load(to)
 	if err != nil {
 		return nil, err
 	}
@@ -173,13 +195,14 @@ func Transform[F, T CRS](from F, to T, intersects ...BoundingBox) (Func, error) 
 }
 
 // TransformAt is Transform with both datums evaluated at epoch (decimal year).
-func TransformAt[F, T CRS](from F, to T, epoch float64, intersects ...BoundingBox) (Func, error) {
-	fromCRS, err := Load(from, intersects...)
+// The point selects the datum operation. Restrict filters the listed operations only.
+func TransformAt[F, T Definition](from F, to T, epoch float64) (TransformFunc, error) {
+	fromCRS, err := Load(from)
 	if err != nil {
 		return nil, err
 	}
 
-	toCRS, err := Load(to, intersects...)
+	toCRS, err := Load(to)
 	if err != nil {
 		return nil, err
 	}

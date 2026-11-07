@@ -24,8 +24,7 @@ func TestGN72Examples(t *testing.T) {
 		{"lcc_2sp", 4267, 32040, -96, 28.5, 2963503.91, 254759.80, 0.02},
 		// §3.1.1.2 Lambert Conic Conformal (1SP), JAD69 / Jamaica National Grid.
 		{"lcc_1sp", 4242, 24200, -76.94368333333334, 17.932166666666667, 255966.58, 142493.51, 0.02},
-		// §3.1.1.4 Lambert Conic Conformal (2SP Belgium), Belge 1972 / Belge Lambert 72.
-		{"lcc_belgium", 4313, 31300, 5.807370277777778, 50.6795725, 251763.20, 153034.13, 0.05},
+		// §3.1.1.4 Lambert Conic Conformal (2SP Belgium) is TestGN72Belgium.
 		// §3.1.1.6 Lambert Conic Near-Conformal, Deir ez Zor / Levant Zone.
 		{"lcca", 4227, 22700, 34.13646972222222, 37.5215625, 15707.96, 623165.96, 0.05},
 		// §3.1.2.2 Krovak (North Orientated). The note's positive westing and southing
@@ -80,5 +79,47 @@ func TestGN72Examples(t *testing.T) {
 				t.Errorf("got east %.4f north %.4f, want %.4f %.4f (tol %.3f)", east, north, c.east, c.north, c.tol)
 			}
 		})
+	}
+}
+
+// TestGN72Belgium checks the worked example of Lambert Conic Conformal
+// (2SP Belgium), IOGP Guidance Note 7-2 §3.1.1.4 (September 2019).
+//
+// PROJ 9.8.1 implements EPSG:9803 as a plain Lambert 2SP and omits the
+// constant rotation of 29.2985 arc-seconds, about 745 m on this point.
+// cs2cs is therefore not the oracle. The published coordinates are given
+// to the nearest centimetre; the registry false origin differs from the
+// note's rounded 150000.01 / 5400088.44 by a few millimetres.
+func TestGN72Belgium(t *testing.T) {
+	const (
+		lon   = 5.807370277777778 // 5°48'26.533" E
+		lat   = 50.6795725        // 50°40'46.461" N
+		east  = 251763.20
+		north = 153034.13
+		tolM  = 0.01
+		// 1e-6 degree is about 0.1 m, looser than the forward centimetre
+		// because the published grid coordinates are already rounded.
+		tolDeg = 1e-6
+	)
+
+	proj, err := Load(31300)
+	if err != nil {
+		t.Fatalf("Load(31300): %v", err)
+	}
+	s := proj.Datum.Spheroid
+	if s.A != 6378388 || s.Fi != 297 {
+		t.Fatalf("spheroid a=%v fi=%v, want International 1924", s.A, s.Fi)
+	}
+
+	e, n, h := proj.Conversion.FromGeographic(s, lon, lat, 0)
+	e, n, _ = proj.Unit.fromInternal(e, n, h, false)
+	if math.Hypot(e-east, n-north) > tolM {
+		t.Errorf("forward got east %.4f north %.4f, want %.2f %.2f", e, n, east, north)
+	}
+
+	eIn, nIn, hIn := proj.Unit.toInternal(east, north, 0, false)
+	lon2, lat2, _ := proj.Conversion.ToGeographic(s, eIn, nIn, hIn)
+	if math.Abs(math.Remainder(lon2-lon, 360)) > tolDeg || math.Abs(lat2-lat) > tolDeg {
+		t.Errorf("inverse got lon %.8f lat %.8f, want %.8f %.8f", lon2, lat2, lon, lat)
 	}
 }

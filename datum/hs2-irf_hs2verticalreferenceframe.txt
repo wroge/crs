@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.001 bbox=-2.75,51.45,0,53.3 target=hs2-irf operation=vertical_grid grid=HS2GM15W.grd
+spheroid=grs1980 epsg=1264
+accuracy=0.001 bbox=-2.75,51.45,0,53.3 epsg=9304 name="ETRS89 to HS2-VRF height (1)" target=hs2-irf operation=vertical_grid grid=HS2GM15W.grd

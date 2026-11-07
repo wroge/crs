@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=153.91,24.22,154.05,24.35 operation=geocentric_translations tx=124.0 ty=-234.0 tz=-25.0
+spheroid=international1924 epsg=6711
+accuracy=44.0 bbox=153.91,24.22,154.05,24.35 epsg=15799 name="Marcus Island 1952 to WGS 84 (1)" operation=geocentric_translations tx=124.0 ty=-234.0 tz=-25.0

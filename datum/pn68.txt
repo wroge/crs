@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=-18.22,27.58,-13.37,29.47 operation=geocentric_translations tx=-307.0 ty=-92.0 tz=127.0
+spheroid=international1924 epsg=1286
+accuracy=44.0 bbox=-18.22,27.58,-13.37,29.47 epsg=9743 name="PN68 to WGS 84 (1)" operation=geocentric_translations tx=-307.0 ty=-92.0 tz=127.0

@@ -1,4 +1,4 @@
-spheroid=grs1980
-accuracy=0.05 bbox=-63.21,18.01,-62.96,18.17 target=rgaf09 operation=vertical_grid grid=GG23SM.tac
-accuracy=0.1 bbox=-63.21,18.01,-62.96,18.17 target=rgaf09 operation=vertical_grid grid=fr_ign_gg10_smv2.tif
-accuracy=0.2 bbox=-63.21,18.01,-62.96,18.17 target=rgaf09 operation=vertical_grid grid=fr_ign_ggg00_smv2.tif
+spheroid=grs1980 epsg=1073
+accuracy=0.05 bbox=-63.21,18.01,-62.96,18.17 epsg=10841 name="RGAF09 to IGN 1988 SM height (3)" target=rgaf09 operation=vertical_grid grid=GG23SM.tac
+accuracy=0.1 bbox=-63.21,18.01,-62.96,18.17 name="RGAF09 to IGN 1988 SM height (2)" target=rgaf09 operation=vertical_grid grid=fr_ign_gg10_smv2.tif
+accuracy=0.2 bbox=-63.21,18.01,-62.96,18.17 name="RRAF 1991 to IGN 1988 SM height (1)" target=rgaf09 operation=vertical_grid grid=fr_ign_ggg00_smv2.tif

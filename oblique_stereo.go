@@ -5,7 +5,11 @@ import (
 )
 
 type ObliqueStereographic struct {
-	Lonf, Latf, Scale, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Scale  float64 `json:"scale"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs ObliqueStereographic) String() string {

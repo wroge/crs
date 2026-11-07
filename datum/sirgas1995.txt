@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=2.0 bbox=-113.21,-59.87,-26,16.75 operation=identity
+spheroid=grs1980 epsg=6170
+accuracy=2.0 bbox=-113.21,-59.87,-26,16.75 epsg=1581 name="SIRGAS 1995 to WGS 84 (1)" operation=identity

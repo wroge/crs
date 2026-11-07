@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=44.0 bbox=-62.29,16.62,-62.08,16.87 operation=geocentric_translations tx=174.0 ty=359.0 tz=365.0
+spheroid=clarke1880rgs epsg=6604
+accuracy=44.0 bbox=-62.29,16.62,-62.08,16.87 epsg=1444 name="Montserrat 1958 to WGS 84 (1)" operation=geocentric_translations tx=174.0 ty=359.0 tz=365.0

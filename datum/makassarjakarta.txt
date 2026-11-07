@@ -1,2 +1,2 @@
-spheroid=bessel1841
-accuracy=0.0 bbox=118.71,-6.54,120.78,-1.88 target=makassar operation=longitude_rotation lon=106.807719444444
+spheroid=bessel1841 epsg=6804
+accuracy=0.0 bbox=118.71,-6.54,120.78,-1.88 epsg=1260 name="Makassar (Jakarta) to Makassar (1)" target=makassar operation=longitude_rotation lon=106.807719444444

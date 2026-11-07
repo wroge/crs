@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=2.0 bbox=57.25,-20.57,57.85,-19.94 operation=geocentric_translations tx=-770.1 ty=158.4 tz=-498.2
+spheroid=clarke1880rgs epsg=6699
+accuracy=2.0 bbox=57.25,-20.57,57.85,-19.94 epsg=15784 name="Le Pouce 1934 to WGS 84 (1)" operation=geocentric_translations tx=-770.1 ty=158.4 tz=-498.2

@@ -8,13 +8,13 @@ import (
 // Alpha/Gamma are retained for EPSG parameter round-trip; the classic Swiss
 // formulas assume azimuth = rectified grid angle = 90°.
 type SwissObliqueMercator struct {
-	Lonf   float64
-	Latf   float64
-	Scale  float64
-	Eastf  float64
-	Northf float64
-	Alpha  float64
-	Gamma  float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Scale  float64 `json:"scale"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
+	Alpha  float64 `json:"alpha"`
+	Gamma  float64 `json:"gamma"`
 }
 
 func (cs SwissObliqueMercator) String() string {

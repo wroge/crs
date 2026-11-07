@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=72.81,-0.69,73.69,7.08 operation=geocentric_translations tx=-133.0 ty=-321.0 tz=50.0
+spheroid=international1924 epsg=6684
+accuracy=44.0 bbox=72.81,-0.69,73.69,7.08 epsg=15713 name="Gan 1970 to WGS 84 (1)" operation=geocentric_translations tx=-133.0 ty=-321.0 tz=50.0

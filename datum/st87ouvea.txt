@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=1.0 bbox=166.44,-20.77,166.71,-20.34 operation=geocentric_translations tx=-56.263 ty=16.136 tz=-22.856
+spheroid=wgs84 epsg=6750
+accuracy=1.0 bbox=166.44,-20.77,166.71,-20.34 epsg=15881 name="ST87 Ouvea to WGS 84 (2)" operation=geocentric_translations tx=-56.263 ty=16.136 tz=-22.856

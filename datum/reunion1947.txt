@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=55.16,-21.42,55.91,-20.81 operation=geocentric_translations tx=94.0 ty=-948.0 tz=-1262.0
+spheroid=international1924 epsg=6626
+accuracy=44.0 bbox=55.16,-21.42,55.91,-20.81 epsg=15751 name="Reunion 1947 to WGS 84 (2)" operation=geocentric_translations tx=94.0 ty=-948.0 tz=-1262.0

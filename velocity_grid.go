@@ -14,9 +14,9 @@ import (
 // Grid bands are east/north/up velocities in mm/year (GTG TYPE=VELOCITY).
 // When Epoch != 0, Datum.AtEpoch sets Dt = epoch - Epoch.
 type VelocityGrid struct {
-	Grid  string
-	Dt    float64
-	Epoch float64
+	Grid  string  `json:"grid"`
+	Dt    float64 `json:"dt"`
+	Epoch float64 `json:"epoch"`
 }
 
 func (v VelocityGrid) String() string {

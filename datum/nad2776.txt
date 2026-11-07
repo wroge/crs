@@ -1,2 +1,2 @@
-spheroid=clarke1866
-accuracy=2.0 bbox=-95.16,41.67,-74.35,56.9 operation=horizontal_grid grid=ca_nrc_MAY76V20.tif
+spheroid=clarke1866 epsg=6608
+accuracy=2.0 bbox=-95.16,41.67,-74.35,56.9 name="NAD27(76) to WGS 84 (1)" operation=horizontal_grid grid=ca_nrc_MAY76V20.tif

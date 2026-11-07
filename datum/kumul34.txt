@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=1 bbox=142.24,-8.28,144.75,-5.59 target=egm96geoid operation=vertical_offset dh=0.87
+spheroid=wgs84 epsg=1150
+accuracy=1 bbox=142.24,-8.28,144.75,-5.59 epsg=7653 name="EGM96 height to Kumul 34 height (1)" target=egm96geoid operation=vertical_offset dh=0.87

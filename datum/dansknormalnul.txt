@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=1 bbox=7.98,54.5,15.28,57.81 target=etrs89 operation=vertical_grid grid=dk_sdfe_dnn.tif
+spheroid=grs1980 epsg=5132
+accuracy=1 bbox=7.98,54.5,15.28,57.81 name="ETRS89 to DNN height" target=etrs89 operation=vertical_grid grid=dk_sdfe_dnn.tif

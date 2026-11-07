@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=26.0 bbox=-11.52,4.29,-7.36,8.52 operation=geocentric_translations tx=-90.0 ty=40.0 tz=88.0
+spheroid=clarke1880rgs epsg=6251
+accuracy=26.0 bbox=-11.52,4.29,-7.36,8.52 epsg=1160 name="Liberia 1964 to WGS 84 (1)" operation=geocentric_translations tx=-90.0 ty=40.0 tz=88.0

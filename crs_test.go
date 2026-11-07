@@ -1420,7 +1420,7 @@ func transformTolForEPSG(code int) float64 {
 	return transformTol
 }
 
-func makeTransform(t *testing.T, from, to int, epoch float64) Func {
+func makeTransform(t *testing.T, from, to int, epoch float64) TransformFunc {
 	t.Helper()
 	fromCRS, err := Load(from)
 	if err != nil {
@@ -1445,7 +1445,7 @@ func makeTransform(t *testing.T, from, to int, epoch float64) Func {
 	return f
 }
 
-func withCanonicalTestUnit(c CoordinateReferenceSystem) CoordinateReferenceSystem {
+func withCanonicalTestUnit(c CRS) CRS {
 	if c.Unit.IsAngular() {
 		return c.WithUnit(Degree)
 	}

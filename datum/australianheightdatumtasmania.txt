@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.03 bbox=144.55,-43.7,148.44,-40.24 target=gda94 operation=vertical_grid grid=au_ga_AUSGeoid09_V1.01.tif
+spheroid=grs1980 epsg=5112
+accuracy=0.03 bbox=144.55,-43.7,148.44,-40.24 name="GDA94 to AHD (Tasmania) height (2)" target=gda94 operation=vertical_grid grid=au_ga_AUSGeoid09_V1.01.tif

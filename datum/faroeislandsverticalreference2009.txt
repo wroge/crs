@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=1 bbox=-7.49,61.33,-6.33,62.41 target=etrs89 operation=vertical_grid grid=dk_sdfe_fvr09.tif
+spheroid=grs1980 epsg=1059
+accuracy=1 bbox=-7.49,61.33,-6.33,62.41 name="ETRS89 to FVR09 height" target=etrs89 operation=vertical_grid grid=dk_sdfe_fvr09.tif

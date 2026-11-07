@@ -11,8 +11,8 @@ import (
 //
 // For length units, ToSI is metres per unit. For angular units, ToSI is radians per unit.
 type Unit struct {
-	Name string
-	ToSI float64
+	Name string  `json:"name"`
+	ToSI float64 `json:"to_si"`
 }
 
 func (u Unit) String() string {

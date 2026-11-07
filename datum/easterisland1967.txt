@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=-109.51,-27.25,-109.16,-27.01 operation=geocentric_translations tx=211.0 ty=147.0 tz=111.0
+spheroid=international1924 epsg=6719
+accuracy=44.0 bbox=-109.51,-27.25,-109.16,-27.01 epsg=15806 name="Easter Island 1967 to WGS 84 (1)" operation=geocentric_translations tx=211.0 ty=147.0 tz=111.0

@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.0 bbox=-3.56,55.55,-1.94,57.21 target=etrs89 operation=horizontal_grid grid=TN15-ETRS89-to-EOS21-IRF.gsb inverse
+spheroid=grs1980 epsg=1308
+accuracy=0.0 bbox=-3.56,55.55,-1.94,57.21 name="Inverse of ETRS89 to EOS21-IRF (1)" target=etrs89 operation=horizontal_grid grid=TN15-ETRS89-to-EOS21-IRF.gsb inverse

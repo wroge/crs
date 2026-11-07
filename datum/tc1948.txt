@@ -1,1 +1,1 @@
-spheroid=helmert1906
+spheroid=helmert1906 epsg=6303

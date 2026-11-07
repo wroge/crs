@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=2.5 bbox=-68.64,-55.11,-63.73,-52.59 operation=geocentric_translations tx=-78.1 ty=101.6 tz=133.3
+spheroid=international1924 epsg=1259
+accuracy=2.5 bbox=-68.64,-55.11,-63.73,-52.59 epsg=9262 name="MMS to WGS 84 (1)" operation=geocentric_translations tx=-78.1 ty=101.6 tz=133.3

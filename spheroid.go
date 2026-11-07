@@ -1,18 +1,23 @@
 package crs
 
 import (
-	"fmt"
 	"math"
+	"strconv"
 )
 
 type Spheroid struct {
-	Name string
-	A    float64
-	Fi   float64
+	Name string  `json:"name"`
+	EPSG int     `json:"epsg,omitempty"`
+	A    float64 `json:"a"`
+	Fi   float64 `json:"fi"`
 }
 
 func (s Spheroid) String() string {
-	return fmt.Sprintf("a=%s fi=%s", formatFloat(s.A), formatFloat(s.Fi))
+	b := build("").add("a", s.A).add("fi", s.Fi)
+	if s.EPSG != 0 {
+		b = b.add("epsg", strconv.Itoa(s.EPSG))
+	}
+	return b.String()
 }
 
 func (s Spheroid) F() float64 {

@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.0 bbox=-5.85,-16.08,-5.59,-15.85 target=shgd2015 operation=vertical_grid grid=us_nga_egm08_25.tif
+spheroid=grs1980 epsg=1174
+accuracy=0.0 bbox=-5.85,-16.08,-5.59,-15.85 name="SHGD2015 to SHVD2015 height (1)" target=shgd2015 operation=vertical_grid grid=us_nga_egm08_25.tif

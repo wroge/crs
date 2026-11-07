@@ -28,6 +28,8 @@ type projSample struct {
 // TestProjSamples checks several EPSG codes of each conversion against cs2cs
 // values taken inside the area of use. Edge samples belong to series methods
 // and carry the measured accuracy budget instead of the 1 cm interior limit.
+// A sample tolerance above 1 m is rejected. Lambert 2SP Belgium is absent
+// here; TestGN72Belgium checks the Guidance Note worked example.
 func TestProjSamples(t *testing.T) {
 	if len(projSamples) == 0 {
 		t.Fatal("no PROJ samples; regenerate with go run ./tools/projcheck")
@@ -37,6 +39,9 @@ func TestProjSamples(t *testing.T) {
 	for _, s := range projSamples {
 		seen[s.conv]++
 		t.Run(s.name, func(t *testing.T) {
+			if s.tol > 1 {
+				t.Fatalf("tolerance %g m exceeds 1 m", s.tol)
+			}
 			from, err := Load(s.from)
 			if err != nil {
 				t.Fatalf("Load(%d): %v", s.from, err)
@@ -82,7 +87,7 @@ func TestProjSamples(t *testing.T) {
 			t.Errorf("no PROJ sample for %s", conv)
 			continue
 		}
-		if strings.HasPrefix(reason, "PROJ") {
+		if strings.HasPrefix(reason, "PROJ") || strings.HasPrefix(reason, "Guidance") {
 			t.Logf("no PROJ sample for %s: %s", conv, reason)
 			continue
 		}

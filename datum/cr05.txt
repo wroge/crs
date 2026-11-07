@@ -1,3 +1,5 @@
-spheroid=wgs84
-accuracy=1 bbox=-90.45,2.15,-81.43,11.77 operation=coordinate_frame tx=-0.16959 ty=0.35312 tz=0.51846 rx=-0.03385 ry=0.16325 rz=-0.03446 ds=0.03693
-accuracy=1.5 bbox=-90.45,2.15,-81.43,11.77 operation=identity
+spheroid=wgs84 epsg=1065
+accuracy=1 bbox=-90.45,2.15,-81.43,11.77 name="CR05 to WGS 84 (2)" operation=coordinate_frame tx=-0.16959 ty=0.35312 tz=0.51846 rx=-0.03385 ry=0.16325 rz=-0.03446 ds=0.03693
+accuracy=1.5 bbox=-90.45,2.15,-81.43,11.77 name="CR05 to WGS 84 (1)" operation=identity
+accuracy=1.5 bbox=-90.45,2.15,-81.43,11.77 epsg=9752 name="CR05 to WGS 84 (2)" operation=coordinate_frame tx=-0.16959 ty=0.35312 tz=0.51846 rx=-0.03385 ry=0.16325 rz=-0.03446 ds=0.03693
+accuracy=2 bbox=-90.45,2.15,-81.43,11.77 epsg=5376 name="CR05 to WGS 84 (1)" operation=identity

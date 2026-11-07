@@ -1,2 +1,2 @@
-spheroid=plessis1817
-accuracy=0 bbox=-180,-90,180,90 operation=longitude_rotation lon=2.33720833333333
+spheroid=plessis1817 epsg=6901
+accuracy=0 bbox=-180,-90,180,90 name="Transformation from ATF (Paris) to ATF (Paris) altered to use prime meridian of WGS 84" operation=longitude_rotation lon=2.33720833333333

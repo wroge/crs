@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=-17.31,32.35,-16.23,33.15 operation=geocentric_translations tx=-499.0 ty=-249.0 tz=314.0
+spheroid=international1924 epsg=6615
+accuracy=44.0 bbox=-17.31,32.35,-16.23,33.15 epsg=1888 name="Porto Santo to WGS 84 (1)" operation=geocentric_translations tx=-499.0 ty=-249.0 tz=314.0

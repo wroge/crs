@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=1 bbox=144.4,-10.42,149.67,-6.67 target=egm96geoid operation=vertical_offset dh=1.58
+spheroid=wgs84 epsg=1171
+accuracy=1 bbox=144.4,-10.42,149.67,-6.67 epsg=7873 name="EGM96 height to POM96 height (1)" target=egm96geoid operation=vertical_offset dh=1.58

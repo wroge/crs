@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=2.0 bbox=-138.75,-10.6,-138.54,-10.36 operation=position_vector tx=347.175 ty=1077.618 tz=2623.677 rx=33.9058 ry=-70.6776 rz=9.4013 ds=186.0647
+spheroid=international1924 epsg=6688
+accuracy=2.0 bbox=-138.75,-10.6,-138.54,-10.36 epsg=8842 name="Fatu Iva 72 to WGS 84 (2)" operation=position_vector tx=347.175 ty=1077.618 tz=2623.677 rx=33.9058 ry=-70.6776 rz=9.4013 ds=186.0647

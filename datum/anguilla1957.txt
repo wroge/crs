@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=10.0 bbox=-63.22,18.11,-62.92,18.33 operation=geographic_offset lat=-18.0 lon=4.4
+spheroid=clarke1880rgs epsg=6600
+accuracy=10.0 bbox=-63.22,18.11,-62.92,18.33 epsg=1447 name="Anguilla 1957 to WGS 84 (1)" operation=geographic_offset lat=-18.0 lon=4.4

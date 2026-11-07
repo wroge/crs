@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=1 bbox=-84.77,-4.23,-66.87,15.51 operation=identity
+spheroid=grs1980 epsg=1329
+accuracy=1 bbox=-84.77,-4.23,-66.87,15.51 name="MAGNA-SIRGAS 2018 to WGS 84 (1)" operation=identity

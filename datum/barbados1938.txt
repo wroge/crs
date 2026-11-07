@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=3.0 bbox=-59.71,13,-59.37,13.39 operation=geocentric_translations tx=31.95 ty=300.99 tz=419.19
+spheroid=clarke1880rgs epsg=6212
+accuracy=3.0 bbox=-59.71,13,-59.37,13.39 epsg=15793 name="Barbados 1938 to WGS 84 (1)" operation=geocentric_translations tx=31.95 ty=300.99 tz=419.19

@@ -1,2 +1,2 @@
-spheroid=krassowsky1940
-accuracy=5.0 bbox=105.49,9.03,107.58,11.04 operation=geocentric_translations tx=-17.51 ty=-108.32 tz=-62.39
+spheroid=krassowsky1940 epsg=6147
+accuracy=5.0 bbox=105.49,9.03,107.58,11.04 epsg=1544 name="Hanoi 1972 to WGS 84 (1)" operation=geocentric_translations tx=-17.51 ty=-108.32 tz=-62.39

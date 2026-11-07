@@ -1,1 +1,1 @@
-spheroid=international1924
+spheroid=international1924 epsg=1381

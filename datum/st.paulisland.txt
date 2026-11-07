@@ -1,2 +1,2 @@
-spheroid=clarke1866
-accuracy=1.5 bbox=-170.51,57.06,-170.04,57.28 operation=horizontal_grid grid=us_noaa_stpaul.tif
+spheroid=clarke1866 epsg=6137
+accuracy=1.5 bbox=-170.51,57.06,-170.04,57.28 name="St. Paul Island to WGS 84 (1)" operation=horizontal_grid grid=us_noaa_stpaul.tif

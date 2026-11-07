@@ -3,7 +3,13 @@ package crs
 import "math"
 
 type CoordinateFrameFullMatrix struct {
-	Tx, Ty, Tz, Rx, Ry, Rz, Ds float64
+	Tx float64 `json:"tx"`
+	Ty float64 `json:"ty"`
+	Tz float64 `json:"tz"`
+	Rx float64 `json:"rx"`
+	Ry float64 `json:"ry"`
+	Rz float64 `json:"rz"`
+	Ds float64 `json:"ds"`
 }
 
 func (m CoordinateFrameFullMatrix) String() string {

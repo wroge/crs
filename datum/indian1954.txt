@@ -1,2 +1,2 @@
-spheroid=everest18301937adjustment
-accuracy=21.0 bbox=97.34,5.63,105.64,20.46 operation=geocentric_translations tx=217.0 ty=823.0 tz=299.0
+spheroid=everest18301937adjustment epsg=6239
+accuracy=21.0 bbox=97.34,5.63,105.64,20.46 epsg=1153 name="Indian 1954 to WGS 84 (1)" operation=geocentric_translations tx=217.0 ty=823.0 tz=299.0

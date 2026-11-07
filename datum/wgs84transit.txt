@@ -1,4 +1,4 @@
-spheroid=wgs84
-accuracy=2 bbox=-180,-90,180,90 operation=identity
-accuracy=3.0 bbox=93.41,-60.55,173.34,-8.47 target=gda2020 operation=identity
-accuracy=6 bbox=112.85,-43.7,153.69,-9.86 target=gda2020 operation=identity
+spheroid=wgs84 epsg=1166
+accuracy=2 bbox=-180,-90,180,90 name="Inverse of WGS 84 to WGS 84 (Transit)" operation=identity
+accuracy=3.0 bbox=93.41,-60.55,173.34,-8.47 name="Inverse of GDA2020 to WGS 84 (Transit) (1)" target=gda2020 operation=identity
+accuracy=6 bbox=112.85,-43.7,153.69,-9.86 name="Inverse of GDA2020 to WGS 84 (Transit) (1)" target=gda2020 operation=identity

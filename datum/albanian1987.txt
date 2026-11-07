@@ -1,2 +1,2 @@
-spheroid=krassowsky1940
-accuracy=1.0 bbox=19.22,39.64,21.06,42.67 operation=coordinate_frame tx=-44.183 ty=-0.58 tz=-38.489 rx=-2.3867 ry=-2.7072 rz=3.5195999999999996 ds=-8.2703
+spheroid=krassowsky1940 epsg=6191
+accuracy=1.0 bbox=19.22,39.64,21.06,42.67 epsg=7834 name="Albanian 1987 to WGS 84 (1)" operation=coordinate_frame tx=-44.183 ty=-0.58 tz=-38.489 rx=-2.3867 ry=-2.7072 rz=3.5195999999999996 ds=-8.2703

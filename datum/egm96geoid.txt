@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=1.0 bbox=-180,-90,180,90 operation=vertical_grid grid=us_nga_egm96_15.tif
+spheroid=wgs84 epsg=5171
+accuracy=1.0 bbox=-180,-90,180,90 name="WGS 84 to EGM96 height (1)" operation=vertical_grid grid=us_nga_egm96_15.tif

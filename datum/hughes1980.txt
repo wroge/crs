@@ -1,1 +1,1 @@
-spheroid=hughes1980
+spheroid=hughes1980 epsg=1359

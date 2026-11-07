@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=-177.45,28.13,-177.31,28.28 operation=geocentric_translations tx=403.0 ty=-81.0 tz=277.0
+spheroid=international1924 epsg=6727
+accuracy=44.0 bbox=-177.45,28.13,-177.31,28.28 epsg=15818 name="Midway 1961 to WGS 84 (2)" operation=geocentric_translations tx=403.0 ty=-81.0 tz=277.0

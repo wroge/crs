@@ -1,2 +1,2 @@
-spheroid=danish1876
-accuracy=10.0 bbox=-24.66,63.34,-13.38,66.59 operation=geocentric_translations tx=-28.0 ty=199.0 tz=5.0
+spheroid=danish1876 epsg=6657
+accuracy=10.0 bbox=-24.66,63.34,-13.38,66.59 epsg=1994 name="Reykjavik 1900 to WGS 84 (1)" operation=geocentric_translations tx=-28.0 ty=199.0 tz=5.0

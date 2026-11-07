@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=0.1 bbox=9.31,19.5,26.21,35.23 operation=geocentric_translations tx=-208.4058 ty=-109.8777 tz=-2.5764
+spheroid=international1924 epsg=6754
+accuracy=0.1 bbox=9.31,19.5,26.21,35.23 epsg=15908 name="LGD2006 to WGS 84 (1)" operation=geocentric_translations tx=-208.4058 ty=-109.8777 tz=-2.5764

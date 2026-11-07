@@ -1,2 +1,2 @@
-spheroid=bessel1841
-accuracy=44.0 bbox=36.44,12.36,43.31,18.1 operation=geocentric_translations tx=639.0 ty=405.0 tz=60.0
+spheroid=bessel1841 epsg=6262
+accuracy=44.0 bbox=36.44,12.36,43.31,18.1 epsg=1165 name="Massawa to WGS 84 (1)" operation=geocentric_translations tx=639.0 ty=405.0 tz=60.0

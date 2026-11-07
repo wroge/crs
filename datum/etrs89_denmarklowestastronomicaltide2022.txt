@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.5 bbox=3.25,54.36,16.51,58.27 target=etrs89 operation=vertical_grid grid=dk_sdfi_dklat_2022.tif
+spheroid=grs1980 epsg=6258
+accuracy=0.5 bbox=3.25,54.36,16.51,58.27 name="ETRS89 to DKLAT(2022) depth (1)" target=etrs89 operation=vertical_grid grid=dk_sdfi_dklat_2022.tif

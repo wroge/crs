@@ -5,7 +5,11 @@ import (
 )
 
 type ColombiaUrban struct {
-	Lonf, Latf, Eastf, Northf, H0 float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
+	H0     float64 `json:"h0"`
 }
 
 func (cs ColombiaUrban) String() string {

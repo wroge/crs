@@ -1,3 +1,3 @@
-spheroid=grs1980
-accuracy=0.03 bbox=-141.01,38.21,-40.73,86.46 target=itrf2008 operation=vertical_grid grid=ca_nrc_CGG2013i08.tif
-accuracy=0.03 bbox=-141.01,38.21,-40.73,86.46 target=nad83csrsv6 operation=vertical_grid grid=ca_nrc_CGG2013n83.tif
+spheroid=grs1980 epsg=1127
+accuracy=0.03 bbox=-141.01,38.21,-40.73,86.46 name="ITRF2008 to CGVD2013(CGG2013) height (1)" target=itrf2008 operation=vertical_grid grid=ca_nrc_CGG2013i08.tif
+accuracy=0.03 bbox=-141.01,38.21,-40.73,86.46 name="NAD83(CSRS)v6 to CGVD2013(CGG2013) height (1)" target=nad83csrsv6 operation=vertical_grid grid=ca_nrc_CGG2013n83.tif

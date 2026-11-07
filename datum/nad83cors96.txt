@@ -1,1 +1,1 @@
-spheroid=grs1980
+spheroid=grs1980 epsg=1133

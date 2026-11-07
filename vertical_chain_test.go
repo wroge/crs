@@ -29,7 +29,7 @@ func TestVerticalChainGraph(t *testing.T) {
 	}
 	for _, c := range offsets {
 		t.Run(c.datum, func(t *testing.T) {
-			d, err := loadDatum(c.datum)
+			d, err := LoadDatum(c.datum)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -59,7 +59,7 @@ func TestVerticalChainGraph(t *testing.T) {
 
 	for _, name := range []string{"genoa1942", "etrs89_genoa1942"} {
 		t.Run(name, func(t *testing.T) {
-			d, err := loadDatum(name)
+			d, err := LoadDatum(name)
 			if err != nil {
 				t.Fatal(err)
 			}

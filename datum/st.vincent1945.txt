@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=1.0 bbox=-61.52,12.54,-61.07,13.44 operation=geocentric_translations tx=195.671 ty=332.517 tz=274.607
+spheroid=clarke1880rgs epsg=6607
+accuracy=1.0 bbox=-61.52,12.54,-61.07,13.44 epsg=1959 name="St. Vincent 1945 to WGS 84 (1)" operation=geocentric_translations tx=195.671 ty=332.517 tz=274.607

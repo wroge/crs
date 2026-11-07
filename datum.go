@@ -14,8 +14,10 @@ import (
 var (
 	WGS84 = Datum{
 		Name: "wgs84",
+		EPSG: 6326,
 		Spheroid: Spheroid{
 			Name: "wgs84",
+			EPSG: 7030,
 			A:    6378137,
 			Fi:   298.257223563,
 		},
@@ -28,10 +30,12 @@ var datumDir embed.FS
 var datumStore sync.Map
 
 func RegisterDatum(d Datum) {
+	d.Name = strings.ToLower(d.Name)
 	datumStore.Store(d.Name, d)
+	resetReverseIndex()
 }
 
-func loadDatum(name string) (d Datum, err error) {
+func LoadDatum(name string) (d Datum, err error) {
 	name = strings.ToLower(name)
 
 	v, ok := datumStore.Load(name)
@@ -82,7 +86,7 @@ func asParts(txt string) parts {
 	txt = flattenDSL(txt)
 	var pp []part
 
-	for f := range strings.FieldsSeq(txt) {
+	for _, f := range splitQuoted(txt) {
 		key, value, ok := strings.Cut(f, "=")
 		if ok {
 			pp = append(pp, part{
@@ -127,6 +131,12 @@ func (pp parts) asTransformation() (Transformation, error) {
 	var t Transformation
 
 	t.Accuracy, _ = pp.getPart("accuracy").asFloat()
+	if code, ok := pp.getPart("epsg").asInt(); ok {
+		t.EPSG = code
+	}
+	if name, ok := pp.getPart("name").asString(); ok {
+		t.Name = name
+	}
 
 	bbox, ok := pp.getPart("bbox").asBoundingBox()
 	if ok {
@@ -140,9 +150,9 @@ func (pp parts) asTransformation() (Transformation, error) {
 		targetName = "wgs84"
 	}
 
-	target, err := loadDatum(targetName)
+	target, err := LoadDatum(targetName)
 	if err != nil {
-		if _, serr := loadSpheroid(targetName); serr == nil {
+		if _, serr := LoadSpheroid(targetName); serr == nil {
 			return Transformation{}, fmt.Errorf("target %q is a spheroid, not a datum", targetName)
 		}
 		return Transformation{}, err
@@ -180,7 +190,7 @@ func (p part) asString() (string, bool) {
 		return "", false
 	}
 
-	return p.value, true
+	return unquoteToken(p.value), true
 }
 
 func (p part) asFloat() (float64, bool) {
@@ -189,6 +199,19 @@ func (p part) asFloat() (float64, bool) {
 	}
 
 	v, err := strconv.ParseFloat(p.value, 64)
+	if err != nil {
+		return 0, false
+	}
+
+	return v, true
+}
+
+func (p part) asInt() (int, bool) {
+	if p.err != nil || p.value == "" {
+		return 0, false
+	}
+
+	v, err := strconv.Atoi(p.value)
 	if err != nil {
 		return 0, false
 	}
@@ -406,21 +429,29 @@ func (p part) asBoundingBox() (BoundingBox, bool) {
 }
 
 type Datum struct {
-	Name            string
-	Spheroid        Spheroid
-	Transformations []Transformation
+	Name            string           `json:"name"`
+	EPSG            int              `json:"epsg,omitempty"`
+	Spheroid        Spheroid         `json:"spheroid"`
+	Transformations []Transformation `json:"transformations"`
 
 	// coordinateEpoch is set by AtEpoch / TransformAt. When hasCoordinateEpoch
 	// is false (plain Transform), time-specific Helmerts are excluded from paths.
 	coordinateEpoch    float64
 	hasCoordinateEpoch bool
+	// restricted is set when Restrict removed every transformation. The published
+	// datum can still have operations; this empty list is not a WGS 84 identity.
+	restricted bool
 }
 
 func (d Datum) String() string {
-	return build("").add("spheroid", d.Spheroid.Name).add("", d.Transformations).String()
+	b := build("").add("spheroid", d.Spheroid.Name)
+	if d.EPSG != 0 {
+		b = b.add("epsg", strconv.Itoa(d.EPSG))
+	}
+	return b.add("", d.Transformations).String()
 }
 
-func (d Datum) Intersects(bbox ...BoundingBox) (Datum, error) {
+func (d Datum) Restrict(bbox ...BoundingBox) (Datum, error) {
 	if len(bbox) == 0 {
 		return d, nil
 	}
@@ -441,18 +472,21 @@ func (d Datum) Intersects(bbox ...BoundingBox) (Datum, error) {
 	})
 
 	if len(t) == 0 {
-		// No published hub ops cover this area (e.g. Guam1963 on Yap). Keep the
-		// spheroid so same-datum projection still works; cross-datum will fail later.
+		// The copy keeps the spheroid for same-datum projection and for display.
+		// Pathfinding reloads the published datum and selects by the point.
 		return Datum{
 			Name:               d.Name,
+			EPSG:               d.EPSG,
 			Spheroid:           d.Spheroid,
 			coordinateEpoch:    d.coordinateEpoch,
 			hasCoordinateEpoch: d.hasCoordinateEpoch,
+			restricted:         true,
 		}, nil
 	}
 
 	return Datum{
 		Name:               d.Name,
+		EPSG:               d.EPSG,
 		Spheroid:           d.Spheroid,
 		Transformations:    t,
 		coordinateEpoch:    d.coordinateEpoch,
@@ -467,9 +501,11 @@ func (d Datum) Intersects(bbox ...BoundingBox) (Datum, error) {
 func (d Datum) AtEpoch(epoch float64) Datum {
 	out := Datum{
 		Name:               d.Name,
+		EPSG:               d.EPSG,
 		Spheroid:           d.Spheroid,
 		coordinateEpoch:    epoch,
 		hasCoordinateEpoch: true,
+		restricted:         d.restricted,
 	}
 
 	if len(d.Transformations) == 0 {

@@ -1,2 +1,2 @@
-spheroid=everest18301975definition
-accuracy=22.0 bbox=68.13,8.02,97.42,35.51 operation=geocentric_translations tx=295.0 ty=736.0 tz=257.0
+spheroid=everest18301975definition epsg=6146
+accuracy=22.0 bbox=68.13,8.02,97.42,35.51 epsg=1156 name="Kalianpur 1975 to WGS 84 (1)" operation=geocentric_translations tx=295.0 ty=736.0 tz=257.0

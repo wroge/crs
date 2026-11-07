@@ -1,1 +1,1 @@
-spheroid=waroffice
+spheroid=waroffice epsg=6174

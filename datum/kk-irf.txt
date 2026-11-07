@@ -1,2 +1,2 @@
-spheroid=danish1876
-accuracy=0.5 bbox=12.23,55.51,12.73,55.82 target=etrs89 operation=horizontal_grid grid=dk_sdfi_kk_2022.tif inverse
+spheroid=danish1876 epsg=1349
+accuracy=0.5 bbox=12.23,55.51,12.73,55.82 name="Inverse of ETRS89 to KK-IRF (1)" target=etrs89 operation=horizontal_grid grid=dk_sdfi_kk_2022.tif inverse

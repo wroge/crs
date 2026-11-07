@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.05 bbox=-18.06,28.4,-17.66,28.9 target=regcan95 operation=vertical_grid grid=es_ign_egm08-rednap-canarias.tif
+spheroid=grs1980 epsg=1283
+accuracy=0.05 bbox=-18.06,28.4,-17.66,28.9 name="REGCAN95 to La Palma height (1)" target=regcan95 operation=vertical_grid grid=es_ign_egm08-rednap-canarias.tif

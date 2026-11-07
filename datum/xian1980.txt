@@ -1,1 +1,1 @@
-spheroid=iag1975
+spheroid=iag1975 epsg=6610

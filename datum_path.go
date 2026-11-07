@@ -15,8 +15,9 @@ const maxPathHops = 8
 // WGS84. Datums with no exported ops (typically PROJ-ballpark-only in the wild)
 // stay hub-equivalent so CRS remain reachable without exporting ballpark edges.
 // Published null hubs with accuracy/bbox use operation=identity instead of empty.
+// A list emptied by Restrict is not a hub: the published datum still has operations.
 func isHubEquivalent(d Datum) bool {
-	return len(d.Transformations) == 0
+	return len(d.Transformations) == 0 && !d.restricted
 }
 
 type revEdge struct {
@@ -38,40 +39,76 @@ type graphEdge struct {
 }
 
 var (
-	reverseOnce  sync.Once
+	reverseMu    sync.Mutex
+	reverseReady bool
 	reverseIndex map[string][]revEdge
 )
 
-func ensureReverseIndex() {
-	reverseOnce.Do(func() {
-		reverseIndex = make(map[string][]revEdge)
+func resetReverseIndex() {
+	reverseMu.Lock()
+	reverseIndex = nil
+	reverseReady = false
+	reverseMu.Unlock()
+}
 
-		entries, err := fs.ReadDir(datumDir, "datum")
-		if err != nil {
-			return
-		}
+func reverseEdges() map[string][]revEdge {
+	reverseMu.Lock()
+	defer reverseMu.Unlock()
+	if !reverseReady {
+		reverseIndex = buildReverseIndex()
+		reverseReady = true
+	}
+	return reverseIndex
+}
 
+func buildReverseIndex() map[string][]revEdge {
+	idx := make(map[string][]revEdge)
+	seen := make(map[string]bool)
+
+	entries, err := fs.ReadDir(datumDir, "datum")
+	if err == nil {
 		for _, e := range entries {
 			if e.IsDir() || !strings.HasSuffix(e.Name(), ".txt") {
 				continue
 			}
 
 			name := strings.TrimSuffix(e.Name(), ".txt")
-			d, err := loadDatum(name)
+			d, err := LoadDatum(name)
 			if err != nil {
 				continue
 			}
 
-			for i, t := range d.Transformations {
-				if t.Target == nil || t.Operation == nil {
-					continue
-				}
-
-				tgt := strings.ToLower(t.Target.Name)
-				reverseIndex[tgt] = append(reverseIndex[tgt], revEdge{owner: name, index: i})
-			}
+			addReverseEdges(idx, name, d)
+			seen[name] = true
 		}
+	}
+
+	datumStore.Range(func(key, value any) bool {
+		name, ok := key.(string)
+		if !ok || seen[name] {
+			return true
+		}
+		d, ok := value.(Datum)
+		if !ok {
+			return true
+		}
+		addReverseEdges(idx, name, d)
+		return true
 	})
+
+	return idx
+}
+
+func addReverseEdges(idx map[string][]revEdge, owner string, d Datum) {
+	owner = strings.ToLower(owner)
+	for i, t := range d.Transformations {
+		if t.Target == nil || t.Operation == nil {
+			continue
+		}
+
+		tgt := strings.ToLower(t.Target.Name)
+		idx[tgt] = append(idx[tgt], revEdge{owner: owner, index: i})
+	}
 }
 
 func datumName(d Datum) string {
@@ -84,9 +121,9 @@ func datumName(d Datum) string {
 // edgesBetween returns all candidates for apply.
 // Time-specific Helmerts are included only when hasCoordEpoch and coordEpoch match.
 func outgoingEdges(node string, lon, lat float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) []graphEdge {
-	ensureReverseIndex()
+	revIndex := reverseEdges()
 
-	d, err := loadDatum(node)
+	d, err := LoadDatum(node)
 	if err != nil {
 		return nil
 	}
@@ -132,8 +169,8 @@ func outgoingEdges(node string, lon, lat float64, excluded map[edgeKey]bool, has
 		})
 	}
 
-	for _, rev := range reverseIndex[node] {
-		owner, err := loadDatum(rev.owner)
+	for _, rev := range revIndex[node] {
+		owner, err := LoadDatum(rev.owner)
 		if err != nil || rev.index < 0 || rev.index >= len(owner.Transformations) {
 			continue
 		}
@@ -170,14 +207,13 @@ func outgoingEdges(node string, lon, lat float64, excluded map[edgeKey]bool, has
 // edgesBetween returns all covering edges from→to (forward and inverse), in
 // owner transformation order (accuracy ascending within each owner list).
 func edgesBetween(from, to string, lon, lat float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) []graphEdge {
-	ensureReverseIndex()
 	from = strings.ToLower(from)
 	to = strings.ToLower(to)
 
 	var out []graphEdge
 
 	glon := lon
-	if fromDatum, err := loadDatum(from); err == nil {
+	if fromDatum, err := LoadDatum(from); err == nil {
 		glon = lon + fromDatum.primeMeridianLongitude()
 		for i, t := range fromDatum.Transformations {
 			if t.Target == nil || t.Operation == nil {
@@ -209,7 +245,7 @@ func edgesBetween(from, to string, lon, lat float64, excluded map[edgeKey]bool, 
 		}
 	}
 
-	if toDatum, err := loadDatum(to); err == nil {
+	if toDatum, err := LoadDatum(to); err == nil {
 		// Inverse edge: coordinates remain in `from`'s frame (Greenwich AoU check).
 		for i, t := range toDatum.Transformations {
 			if t.Target == nil || t.Operation == nil {
@@ -316,8 +352,6 @@ func betterPath(aCost float64, aHops int, aHub bool, bCost float64, bHops int, b
 
 // findBestPath finds a minimum accumulated-accuracy path from→to covering (lon,lat).
 func findBestPath(from, to Datum, lon, lat float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) ([]string, error) {
-	ensureReverseIndex()
-
 	start := datumName(from)
 	goal := datumName(to)
 
@@ -460,7 +494,7 @@ func reconstructPath(nodes []pathNode, idx int) []string {
 }
 
 func applyEdge(from Datum, e graphEdge, lon, lat, h float64) (float64, float64, float64, error) {
-	owner, err := loadDatum(e.key.owner)
+	owner, err := LoadDatum(e.key.owner)
 	if err != nil {
 		return 0, 0, 0, err
 	}
@@ -477,11 +511,11 @@ func applyEdge(from Datum, e graphEdge, lon, lat, h float64) (float64, float64, 
 }
 
 func applyHop(fromName, toName string, lon, lat, h float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) (float64, float64, float64, []edgeKey, error) {
-	from, err := loadDatum(fromName)
+	from, err := LoadDatum(fromName)
 	if err != nil {
 		return 0, 0, 0, nil, err
 	}
-	toDatum, toErr := loadDatum(toName)
+	toDatum, toErr := LoadDatum(toName)
 
 	cands := edgesBetween(fromName, toName, lon, lat, excluded, hasCoordEpoch, coordEpoch)
 	if len(cands) == 0 {

@@ -7,8 +7,14 @@ import "math"
 const timeSpecificEpochTol = 1e-6
 
 type TimeSpecificPositionVector struct {
-	Tx, Ty, Tz, Rx, Ry, Rz, Ds float64
-	TransformationEpoch        float64
+	Tx                  float64 `json:"tx"`
+	Ty                  float64 `json:"ty"`
+	Tz                  float64 `json:"tz"`
+	Rx                  float64 `json:"rx"`
+	Ry                  float64 `json:"ry"`
+	Rz                  float64 `json:"rz"`
+	Ds                  float64 `json:"ds"`
+	TransformationEpoch float64 `json:"epoch"`
 }
 
 // timeSpecificEpoch returns the transformation epoch when op is (or wraps)
@@ -68,9 +74,21 @@ func (t TimeSpecificPositionVector) FromTarget(source, target Spheroid, lon0, la
 }
 
 type TimeDependentPositionVector struct {
-	Tx, Ty, Tz, Rx, Ry, Rz, Ds                             float64
-	TxRate, TyRate, TzRate, RxRate, RyRate, RzRate, DsRate float64
-	ReferenceEpoch                                         float64
+	Tx             float64 `json:"tx"`
+	Ty             float64 `json:"ty"`
+	Tz             float64 `json:"tz"`
+	Rx             float64 `json:"rx"`
+	Ry             float64 `json:"ry"`
+	Rz             float64 `json:"rz"`
+	Ds             float64 `json:"ds"`
+	TxRate         float64 `json:"dtx"`
+	TyRate         float64 `json:"dty"`
+	TzRate         float64 `json:"dtz"`
+	RxRate         float64 `json:"drx"`
+	RyRate         float64 `json:"dry"`
+	RzRate         float64 `json:"drz"`
+	DsRate         float64 `json:"dds"`
+	ReferenceEpoch float64 `json:"epoch"`
 }
 
 func (t TimeDependentPositionVector) String() string {

@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.015 bbox=-124.45,32.53,-114.12,42.01 target=csrnepoch2025.0nad832011 operation=vertical_grid grid=us_noaa_g2018u0.tif
+spheroid=grs1980 epsg=1416
+accuracy=0.015 bbox=-124.45,32.53,-114.12,42.01 name="CSRN2025 (NAD83 2011) to COH88 2025 (NAVD88) height (3)" target=csrnepoch2025.0nad832011 operation=vertical_grid grid=us_noaa_g2018u0.tif

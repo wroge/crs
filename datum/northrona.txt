@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.05 bbox=-5.92,59.07,-5.73,59.19 target=etrs89 operation=vertical_grid grid=OSTN02_OSGM02_GB.txt
+spheroid=grs1980 epsg=5143
+accuracy=0.05 bbox=-5.92,59.07,-5.73,59.19 epsg=10030 name="ETRS89 to North Rona height (1)" target=etrs89 operation=vertical_grid grid=OSTN02_OSGM02_GB.txt

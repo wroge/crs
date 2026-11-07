@@ -14,14 +14,14 @@ var epsgDir embed.FS
 
 var epsgStore sync.Map
 
-func RegisterEPSG(code int, c CoordinateReferenceSystem) {
+func RegisterEPSG(code int, c CRS) {
 	epsgStore.Store(code, c)
 }
 
-func loadEPSG(code int) (c CoordinateReferenceSystem, err error) {
+func loadEPSG(code int) (c CRS, err error) {
 	v, ok := epsgStore.Load(code)
 	if ok {
-		return v.(CoordinateReferenceSystem), nil
+		return v.(CRS), nil
 	}
 
 	defer func() {
@@ -40,7 +40,7 @@ func loadEPSG(code int) (c CoordinateReferenceSystem, err error) {
 		return c, err
 	}
 
-	return parseCoordinateReferenceSystem(string(data))
+	return parseCRS(string(data))
 }
 
 func parseBoundingBox(s string) (BoundingBox, bool) {

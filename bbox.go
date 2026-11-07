@@ -13,10 +13,10 @@ var World = BoundingBox{
 }
 
 type BoundingBox struct {
-	MinLon float64
-	MinLat float64
-	MaxLon float64
-	MaxLat float64
+	MinLon float64 `json:"min_lon"`
+	MinLat float64 `json:"min_lat"`
+	MaxLon float64 `json:"max_lon"`
+	MaxLat float64 `json:"max_lat"`
 }
 
 func (b BoundingBox) String() string {

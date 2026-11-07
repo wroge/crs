@@ -47,6 +47,36 @@ transform, err := crs.TransformAt(9989, 9069, 2010.0) // coordinate epoch (decim
 transform, err := crs.TransformAt(4326, 4258, 2014.81) // regional time_specific transformation
 ```
 
+## CLI
+
+```sh
+go install github.com/wroge/crs/cmd/crs@v0.0.5
+```
+
+`crs transform` reads points from stdin. `crs info` prints a system or a datum or a spheroid.
+
+```sh
+echo '10 50 0' | crs transform 4326 32632
+571666.4475034452 5539109.8152989205 0
+
+crs info 31300 -expand -pretty
+crs info 31300 -json
+crs info datum bd72 -bbox 4,50,5,51
+crs info spheroid international1924
+```
+
+An argument is an EPSG code or a definition string. `datum` and `spheroid` take the embedded name. Longitude comes first. Two numbers are enough. The height is then 0.
+
+`-expand` replaces the datum name with its transformations and the spheroid name with `a` and `fi`. `-pretty` keeps the names and indents the values. `-json` prints the library values as objects. `-pretty` indents that JSON. `-bbox` keeps transformations that meet the box.
+
+```text
+crs transform [-epoch 2014.81] [-grid-dir dir] [-grid-cdn url] [-cache dir] [-d 8] <from> <to>
+```
+
+`-epoch` is the coordinate epoch in decimal years. `-grid-dir` may be repeated. `-cache` alone uses `https://cdn.proj.org/`. `-d` rounds the output. Without the grid flags the command opens no connection.
+
+Exit status 2 means the system did not load. Exit status 1 means a point failed. That line is `* * *`. Later points still run.
+
 ## Development
 
 This library succeeds [github.com/wroge/wgs84](https://github.com/wroge/wgs84).

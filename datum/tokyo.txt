@@ -1,6 +1,6 @@
-spheroid=bessel1841
-accuracy=4.0 bbox=124.53,33.14,131.01,38.64 operation=geocentric_translations tx=-147.0 ty=506.0 tz=687.0
-accuracy=9.0 bbox=122.83,20.37,154.05,45.54 operation=geocentric_translations tx=-146.414 ty=507.337 tz=680.507
-accuracy=13.0 bbox=128.31,30.18,145.87,45.54 operation=geocentric_translations tx=-148.0 ty=507.0 tz=685.0
-accuracy=29.0 bbox=122.83,23.98,131.38,26.91 operation=geocentric_translations tx=-158.0 ty=507.0 tz=676.0
-accuracy=29.0 bbox=122.83,20.37,145.87,45.54 operation=geocentric_translations tx=-148.0 ty=507.0 tz=685.0
+spheroid=bessel1841 epsg=6301
+accuracy=4.0 bbox=124.53,33.14,131.01,38.64 epsg=1305 name="Tokyo to WGS 84 (5)" operation=geocentric_translations tx=-147.0 ty=506.0 tz=687.0
+accuracy=9.0 bbox=122.83,20.37,154.05,45.54 epsg=15484 name="Tokyo to WGS 84 (108)" operation=geocentric_translations tx=-146.414 ty=507.337 tz=680.507
+accuracy=13.0 bbox=128.31,30.18,145.87,45.54 epsg=1231 name="Tokyo to WGS 84 (2)" operation=geocentric_translations tx=-148.0 ty=507.0 tz=685.0
+accuracy=29.0 bbox=122.83,23.98,131.38,26.91 epsg=1233 name="Tokyo to WGS 84 (4)" operation=geocentric_translations tx=-158.0 ty=507.0 tz=676.0
+accuracy=29.0 bbox=122.83,20.37,145.87,45.54 epsg=1230 name="Tokyo to WGS 84 (1)" operation=geocentric_translations tx=-148.0 ty=507.0 tz=685.0

@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=1.0 bbox=113.76,22.13,114.51,22.58 operation=geocentric_translations tx=-156.0 ty=-271.0 tz=-189.0
+spheroid=international1924 epsg=6739
+accuracy=1.0 bbox=113.76,22.13,114.51,22.58 epsg=15842 name="Hong Kong 1963(67) to WGS 84 (1)" operation=geocentric_translations tx=-156.0 ty=-271.0 tz=-189.0

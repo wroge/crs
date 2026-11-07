@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=0.0 bbox=34.17,29.45,35.69,33.28 target=ig05slash12intermediatecrs operation=coordinate_frame tx=-24.0024 ty=-17.1032 tz=-17.8444 rx=-0.33009 ry=-1.85269 rz=1.6696900000000001 ds=5.4248
+spheroid=wgs84 epsg=1115
+accuracy=0.0 bbox=34.17,29.45,35.69,33.28 epsg=6993 name="IGD05/12 to IG05/12 Intermediate CRS" target=ig05slash12intermediatecrs operation=coordinate_frame tx=-24.0024 ty=-17.1032 tz=-17.8444 rx=-0.33009 ry=-1.85269 rz=1.6696900000000001 ds=5.4248

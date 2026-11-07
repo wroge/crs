@@ -1,2 +1,2 @@
-spheroid=bessel1841
-accuracy=0.0 bbox=124.53,33.14,131.01,38.64 target=korean1985 operation=longitude_rotation lon=0.0028902777777777776
+spheroid=bessel1841 epsg=1048
+accuracy=0.0 bbox=124.53,33.14,131.01,38.64 epsg=5134 name="Tokyo 1892 to Korean 1985 (1)" target=korean1985 operation=longitude_rotation lon=0.0028902777777777776

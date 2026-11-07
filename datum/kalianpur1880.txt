@@ -1,1 +1,1 @@
-spheroid=everest1830definition
+spheroid=everest1830definition epsg=6243

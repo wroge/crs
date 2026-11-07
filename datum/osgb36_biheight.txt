@@ -1,1 +1,1 @@
-spheroid=airy1830
+spheroid=airy1830 epsg=6277

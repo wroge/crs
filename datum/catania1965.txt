@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.01 bbox=12.36,36.59,15.71,38.35 target=genoa1942 operation=vertical_offset dh=-0.141
+spheroid=grs1980 epsg=1306
+accuracy=0.01 bbox=12.36,36.59,15.71,38.35 epsg=9726 name="Genoa 1942 height to Catania 1965 height (1)" target=genoa1942 operation=vertical_offset dh=-0.141

@@ -7,7 +7,12 @@ import (
 const belgiumLCCAngle = 29.2985 * math.Pi / (180 * 3600)
 
 type LambertConformalConic2SPBelgium struct {
-	Lonf, Latf, Sp1, Sp2, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Sp1    float64 `json:"sp1"`
+	Sp2    float64 `json:"sp2"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs LambertConformalConic2SPBelgium) String() string {

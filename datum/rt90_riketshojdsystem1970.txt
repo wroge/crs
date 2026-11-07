@@ -1,1 +1,1 @@
-spheroid=bessel1841
+spheroid=bessel1841 epsg=6124

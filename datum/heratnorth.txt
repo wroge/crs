@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=999 bbox=60.5,29.4,74.92,38.48 operation=geocentric_translations tx=-333.0 ty=-222.0 tz=114.0
+spheroid=international1924 epsg=6255
+accuracy=999 bbox=60.5,29.4,74.92,38.48 epsg=1246 name="Herat North to WGS 84 (1)" operation=geocentric_translations tx=-333.0 ty=-222.0 tz=114.0

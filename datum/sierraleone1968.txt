@@ -1,2 +1,2 @@
-spheroid=clarke1880rgs
-accuracy=26.0 bbox=-13.35,6.88,-10.26,10 operation=geocentric_translations tx=-88.0 ty=4.0 tz=101.0
+spheroid=clarke1880rgs epsg=6175
+accuracy=26.0 bbox=-13.35,6.88,-10.26,10 epsg=1614 name="Sierra Leone 1968 to WGS 84 (1)" operation=geocentric_translations tx=-88.0 ty=4.0 tz=101.0

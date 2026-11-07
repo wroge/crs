@@ -5,7 +5,10 @@ import (
 )
 
 type ModifiedAzimuthalEquidistant struct {
-	Lonf, Latf, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs ModifiedAzimuthalEquidistant) String() string {
@@ -82,7 +85,10 @@ func (cs ModifiedAzimuthalEquidistant) ToGeographic(s Spheroid, east, north, h f
 }
 
 type GuamProjection struct {
-	Lonf, Latf, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs GuamProjection) String() string {

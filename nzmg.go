@@ -5,7 +5,10 @@ import (
 )
 
 type NewZealandMapGrid struct {
-	Lonf, Latf, Eastf, Northf float64
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
 }
 
 func (cs NewZealandMapGrid) String() string {

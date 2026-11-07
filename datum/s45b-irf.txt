@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=0.03 bbox=14.59,54.94,15.25,55.38 target=etrs89 operation=horizontal_grid grid=dk_sdfi_s45b_2022.tif inverse
+spheroid=international1924 epsg=1346
+accuracy=0.03 bbox=14.59,54.94,15.25,55.38 name="Inverse of ETRS89 to S45B-IRF (1)" target=etrs89 operation=horizontal_grid grid=dk_sdfi_s45b_2022.tif inverse

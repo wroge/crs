@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=10.0 bbox=68.69,-49.78,70.62,-48.6 operation=geocentric_translations tx=145.0 ty=-187.0 tz=103.0
+spheroid=international1924 epsg=6698
+accuracy=10.0 bbox=68.69,-49.78,70.62,-48.6 epsg=15850 name="IGN 1962 Kerguelen to WGS 84 (1)" operation=geocentric_translations tx=145.0 ty=-187.0 tz=103.0

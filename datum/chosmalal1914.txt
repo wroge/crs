@@ -1,4 +1,4 @@
-spheroid=international1924
-accuracy=2.5 bbox=-69.4,-36.37,-66.42,-31.96 operation=geocentric_translations tx=8.88 ty=184.86 tz=106.69
-accuracy=2.5 bbox=-71.19,-40.17,-66.52,-34.26 operation=geocentric_translations tx=15.75 ty=164.93 tz=126.18
-accuracy=11.0 bbox=-69.5,-38.75,-68.25,-37.5 target=campoinchauspe operation=geocentric_translations tx=160.0 ty=26.0 tz=41.0
+spheroid=international1924 epsg=6160
+accuracy=2.5 bbox=-69.4,-36.37,-66.42,-31.96 epsg=9257 name="Chos Malal 1914 to WGS 84 (2)" operation=geocentric_translations tx=8.88 ty=184.86 tz=106.69
+accuracy=2.5 bbox=-71.19,-40.17,-66.52,-34.26 epsg=9258 name="Chos Malal 1914 to WGS 84 (3)" operation=geocentric_translations tx=15.75 ty=164.93 tz=126.18
+accuracy=11.0 bbox=-69.5,-38.75,-68.25,-37.5 epsg=1528 name="Chos Malal 1914 to Campo Inchauspe (1)" target=campoinchauspe operation=geocentric_translations tx=160.0 ty=26.0 tz=41.0

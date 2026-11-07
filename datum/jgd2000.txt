@@ -1,3 +1,3 @@
-spheroid=grs1980
-accuracy=1.0 bbox=135.42,34.84,142.14,41.58 operation=horizontal_grid grid=touhokutaiheiyouoki2011.gsb
-accuracy=1.0 bbox=122.38,17.09,157.65,46.05 operation=identity
+spheroid=grs1980 epsg=6612
+accuracy=1.0 bbox=135.42,34.84,142.14,41.58 epsg=9896 name="JGD2000 to WGS 84 (2)" operation=horizontal_grid grid=touhokutaiheiyouoki2011.gsb
+accuracy=1.0 bbox=122.38,17.09,157.65,46.05 epsg=1826 name="JGD2000 to WGS 84 (1)" operation=identity

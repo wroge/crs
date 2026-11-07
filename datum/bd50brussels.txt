@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=0 bbox=-180,-90,180,90 operation=longitude_rotation lon=4.367975
+spheroid=international1924 epsg=6809
+accuracy=0 bbox=-180,-90,180,90 name="Transformation from BD50 (Brussels) to BD50 (Brussels) altered to use prime meridian of WGS 84" operation=longitude_rotation lon=4.367975

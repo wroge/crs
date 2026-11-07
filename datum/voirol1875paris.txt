@@ -1,2 +1,2 @@
-spheroid=clarke1880ign
-accuracy=0.0 bbox=-2.95,31.99,9.09,37.14 target=voirol1875 operation=longitude_rotation lon=2.3372291699999908
+spheroid=clarke1880ign epsg=6811
+accuracy=0.0 bbox=-2.95,31.99,9.09,37.14 epsg=1266 name="Voirol 1875 (Paris) to Voirol 1875 (1)" target=voirol1875 operation=longitude_rotation lon=2.3372291699999908

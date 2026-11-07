@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.04 bbox=-9.56,36.95,-6.19,42.16 target=etrs89 operation=vertical_grid grid=pt_dgt_GeodPT08.tif
+spheroid=grs1980 epsg=6258
+accuracy=0.04 bbox=-9.56,36.95,-6.19,42.16 name="ETRS89 to Cascais height (1)" target=etrs89 operation=vertical_grid grid=pt_dgt_GeodPT08.tif

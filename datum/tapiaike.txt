@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=5.0 bbox=-73.28,-52.43,-68.3,-50.33 operation=geocentric_translations tx=-192.26 ty=65.72 tz=132.08
+spheroid=international1924 epsg=1257
+accuracy=5.0 bbox=-73.28,-52.43,-68.3,-50.33 epsg=9260 name="Tapi Aike to WGS 84 (1)" operation=geocentric_translations tx=-192.26 ty=65.72 tz=132.08

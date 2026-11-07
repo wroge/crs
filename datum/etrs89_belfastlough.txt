@@ -1,2 +1,2 @@
-spheroid=grs1980
-accuracy=0.014 bbox=-8.18,53.96,-5.34,55.36 target=etrs89 operation=vertical_grid grid=uk_os_OSGM15_Belfast.tif
+spheroid=grs1980 epsg=6258
+accuracy=0.014 bbox=-8.18,53.96,-5.34,55.36 name="ETRS89 to Belfast height (2)" target=etrs89 operation=vertical_grid grid=uk_os_OSGM15_Belfast.tif

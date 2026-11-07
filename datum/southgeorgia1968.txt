@@ -1,2 +1,2 @@
-spheroid=international1924
-accuracy=44.0 bbox=-38.08,-54.95,-35.74,-53.93 operation=geocentric_translations tx=-794.0 ty=119.0 tz=-298.0
+spheroid=international1924 epsg=6722
+accuracy=44.0 bbox=-38.08,-54.95,-35.74,-53.93 epsg=15813 name="South Georgia 1968 to WGS 84 (1)" operation=geocentric_translations tx=-794.0 ty=119.0 tz=-298.0

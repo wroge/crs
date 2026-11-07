@@ -1,1 +1,1 @@
-spheroid=cgcs2000
+spheroid=cgcs2000 epsg=1043

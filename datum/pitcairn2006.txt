@@ -1,2 +1,2 @@
-spheroid=wgs84
-accuracy=1.0 bbox=-130.16,-25.14,-130.01,-25 operation=identity
+spheroid=wgs84 epsg=6763
+accuracy=1.0 bbox=-130.16,-25.14,-130.01,-25 epsg=15972 name="Pitcairn 2006 to WGS 84 (1)" operation=identity

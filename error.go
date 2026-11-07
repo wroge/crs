@@ -5,7 +5,7 @@ import (
 )
 
 type UnsupportedError struct {
-	Err error
+	Err error `json:"err"`
 }
 
 func (e UnsupportedError) Unwrap() error {
@@ -17,7 +17,7 @@ func (e UnsupportedError) Error() string {
 }
 
 type OutOfBoundsError struct {
-	Err error
+	Err error `json:"err"`
 }
 
 func (e OutOfBoundsError) Unwrap() error {
@@ -29,7 +29,7 @@ func (e OutOfBoundsError) Error() string {
 }
 
 type GridNotFoundError struct {
-	Err error
+	Err error `json:"err"`
 }
 
 func (e GridNotFoundError) Unwrap() error {

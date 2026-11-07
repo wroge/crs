@@ -1,2 +1,2 @@
-spheroid=krassowsky1940
-accuracy=44.0 bbox=40.98,-1.71,51.47,12.03 operation=geocentric_translations tx=-43.0 ty=-163.0 tz=45.0
+spheroid=krassowsky1940 epsg=6205
+accuracy=44.0 bbox=40.98,-1.71,51.47,12.03 epsg=1107 name="Afgooye to WGS 84 (1)" operation=geocentric_translations tx=-43.0 ty=-163.0 tz=45.0

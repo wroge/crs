@@ -29,6 +29,72 @@ func flattenDSL(txt string) string {
 	return b.String()
 }
 
+// splitQuoted splits on whitespace. Double quotes keep a value such as a transformation name together.
+func splitQuoted(txt string) []string {
+	var fields []string
+	var b strings.Builder
+	inQuote := false
+	escaped := false
+	for i := 0; i < len(txt); i++ {
+		c := txt[i]
+		if escaped {
+			b.WriteByte(c)
+			escaped = false
+			continue
+		}
+		if inQuote && c == '\\' {
+			b.WriteByte(c)
+			escaped = true
+			continue
+		}
+		if c == '"' {
+			b.WriteByte(c)
+			inQuote = !inQuote
+			continue
+		}
+		if !inQuote && (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+			if b.Len() > 0 {
+				fields = append(fields, b.String())
+				b.Reset()
+			}
+			continue
+		}
+		b.WriteByte(c)
+	}
+	if b.Len() > 0 {
+		fields = append(fields, b.String())
+	}
+	return fields
+}
+
+func quoteToken(s string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	for i := 0; i < len(s); i++ {
+		if s[i] == '\\' || s[i] == '"' {
+			b.WriteByte('\\')
+		}
+		b.WriteByte(s[i])
+	}
+	b.WriteByte('"')
+	return b.String()
+}
+
+func unquoteToken(s string) string {
+	if len(s) < 2 || s[0] != '"' || s[len(s)-1] != '"' {
+		return s
+	}
+	s = s[1 : len(s)-1]
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if s[i] == '\\' && i+1 < len(s) {
+			i++
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
+}
+
 func (pp parts) indexOfKey(keys ...string) int {
 	for i, p := range pp {
 		if slices.Contains(keys, p.key) {
@@ -75,7 +141,7 @@ func (pp parts) asSpheroid() (Spheroid, error) {
 	var s Spheroid
 
 	if name, ok := pp.getPart("spheroid").asString(); ok {
-		loaded, err := loadSpheroid(name)
+		loaded, err := LoadSpheroid(name)
 		if err != nil {
 			return s, err
 		}
@@ -90,6 +156,9 @@ func (pp parts) asSpheroid() (Spheroid, error) {
 	}
 	if hasFi {
 		s.Fi = fi // fi=0 is a sphere (authalic / planetary)
+	}
+	if code, ok := pp.getPart("epsg").asInt(); ok {
+		s.EPSG = code
 	}
 
 	if !hasA || s.A == 0 || !hasFi {
@@ -121,11 +190,14 @@ func (pp parts) asDatum() (Datum, error) {
 	}
 
 	if name, ok := header.getPart("spheroid").asString(); ok {
-		s, err := loadSpheroid(name)
+		s, err := LoadSpheroid(name)
 		if err != nil {
 			return d, err
 		}
 		d.Spheroid = s
+	}
+	if code, ok := header.getPart("epsg").asInt(); ok {
+		d.EPSG = code
 	}
 
 	if a, ok := header.float("a"); ok {
@@ -141,7 +213,7 @@ func (pp parts) asDatum() (Datum, error) {
 			return d, fmt.Errorf("datum missing spheroid (need spheroid=<name> or a= and fi=)")
 		}
 
-		loaded, err := loadDatum(d.Name)
+		loaded, err := LoadDatum(d.Name)
 		if err != nil {
 			return d, err
 		}
@@ -174,7 +246,7 @@ func (pp parts) asDatum() (Datum, error) {
 }
 
 func sortTransformations(ts []Transformation) {
-	slices.SortFunc(ts, func(a, b Transformation) int {
+	slices.SortStableFunc(ts, func(a, b Transformation) int {
 		if a.Accuracy < b.Accuracy {
 			return -1
 		}
@@ -191,16 +263,19 @@ func sortTransformations(ts []Transformation) {
 			return 1
 		}
 
+		// Equal accuracy and area stay in file order. That order is the
+		// preferred record: 15929 before 1609, and 1763 before 1764.
+		// The numeric EPSG code does not match both.
 		return 0
 	})
 }
 
-func parseCoordinateReferenceSystem(txt string) (CoordinateReferenceSystem, error) {
+func parseCRS(txt string) (CRS, error) {
 	return asParts(txt).asCRS()
 }
 
-func (pp parts) asCRS() (CoordinateReferenceSystem, error) {
-	var c CoordinateReferenceSystem
+func (pp parts) asCRS() (CRS, error) {
+	var c CRS
 	if len(pp) == 0 {
 		return c, fmt.Errorf("empty crs")
 	}
@@ -218,8 +293,8 @@ func (pp parts) asCRS() (CoordinateReferenceSystem, error) {
 	return pp.asCRSExpanded()
 }
 
-func (pp parts) asCRSCompact() (CoordinateReferenceSystem, error) {
-	var c CoordinateReferenceSystem
+func (pp parts) asCRSCompact() (CRS, error) {
+	var c CRS
 
 	fields := make(map[string]string, len(pp))
 	for _, p := range pp {
@@ -252,12 +327,12 @@ func (pp parts) asCRSCompact() (CoordinateReferenceSystem, error) {
 
 	switch {
 	case fields["datum"] != "":
-		c.Datum, err = loadDatum(fields["datum"])
+		c.Datum, err = LoadDatum(fields["datum"])
 		if err != nil {
 			return c, fmt.Errorf("datum %s: %w", fields["datum"], err)
 		}
 	case fields["spheroid"] != "":
-		s, err := loadSpheroid(fields["spheroid"])
+		s, err := LoadSpheroid(fields["spheroid"])
 		if err != nil {
 			return c, fmt.Errorf("spheroid %s: %w", fields["spheroid"], err)
 		}
@@ -274,7 +349,7 @@ func (pp parts) asCRSCompact() (CoordinateReferenceSystem, error) {
 		c.Datum = Datum{Spheroid: Spheroid{A: a, Fi: fi}}
 	}
 
-	c.Datum, err = c.Datum.Intersects(c.BoundingBox)
+	c.Datum, err = c.Datum.Restrict(c.BoundingBox)
 	if err != nil {
 		return c, fmt.Errorf("datum: %w", err)
 	}
@@ -286,7 +361,7 @@ func (pp parts) asCRSCompact() (CoordinateReferenceSystem, error) {
 	return c, nil
 }
 
-func assignCRSUnit(c *CoordinateReferenceSystem, name string) error {
+func assignCRSUnit(c *CRS, name string) error {
 	if name == "" {
 		c.Unit = defaultUnit(c.Conversion)
 
@@ -317,8 +392,8 @@ func parseFloatField(fields map[string]string, key string) (float64, bool) {
 	return f, true
 }
 
-func (pp parts) asCRSExpanded() (CoordinateReferenceSystem, error) {
-	var c CoordinateReferenceSystem
+func (pp parts) asCRSExpanded() (CRS, error) {
+	var c CRS
 
 	split := pp.indexOfKey(crsEmbedKeys...)
 	if split < 0 {
@@ -363,7 +438,7 @@ func (pp parts) asCRSExpanded() (CoordinateReferenceSystem, error) {
 		return c, err
 	}
 
-	c.Datum, err = c.Datum.Intersects(c.BoundingBox)
+	c.Datum, err = c.Datum.Restrict(c.BoundingBox)
 	if err != nil {
 		return c, fmt.Errorf("datum: %w", err)
 	}
