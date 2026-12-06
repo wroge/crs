@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -14,7 +15,7 @@ type LabordeObliqueMercator struct {
 }
 
 func (cs LabordeObliqueMercator) String() string {
-	return build("laborde_oblique_mercator").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"azimuth", cs.Alpha,
@@ -22,6 +23,18 @@ func (cs LabordeObliqueMercator) String() string {
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs LabordeObliqueMercator) Type() string {
+	return "laborde_oblique_mercator"
+}
+
+func (cs LabordeObliqueMercator) MarshalJSON() ([]byte, error) {
+	type plain LabordeObliqueMercator
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 type labordeConsts struct {

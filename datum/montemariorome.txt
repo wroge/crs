@@ -1,4 +1,4 @@
 spheroid=international1924 epsg=6806
 accuracy=0.0 bbox=5.93,34.76,18.99,47.1 epsg=1262 name="Monte Mario (Rome) to Monte Mario (1)" target=montemario operation=longitude_rotation lon=12.4523333333333
 accuracy=44.0 bbox=8.08,38.82,9.89,41.31 epsg=1262 name="Monte Mario (Rome) to Monte Mario (1)" target=montemario operation=longitude_rotation lon=12.4523333333333
-accuracy=0 bbox=-180,-90,180,90 name="Transformation from Monte Mario (Rome) to Monte Mario (Rome) altered to use prime meridian of WGS 84" operation=longitude_rotation lon=12.4523333333333
+accuracy=999 bbox=-180,-90,180,90 ballpark=true name="Transformation from Monte Mario (Rome) to Monte Mario (Rome) altered to use prime meridian of WGS 84" operation=longitude_rotation lon=12.4523333333333

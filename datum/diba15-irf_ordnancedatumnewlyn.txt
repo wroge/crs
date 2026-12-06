@@ -1,2 +1,2 @@
 spheroid=grs1980 epsg=1339
-accuracy=0.008 bbox=-7.06,49.93,1.8,58.71 name="ETRS89 to ODN height (2)" target=diba15-irf operation=vertical_grid grid=uk_os_OSGM15_GB.tif
+accuracy=0.008 bbox=-7.06,49.93,1.8,58.71 name="ETRS89 to ODN height (2)" target=diba15-irf frame=etrs89 operation=vertical_grid grid=uk_os_OSGM15_GB.tif

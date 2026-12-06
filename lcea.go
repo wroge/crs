@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -12,12 +13,24 @@ type LambertCylindricalEqualArea struct {
 }
 
 func (cs LambertCylindricalEqualArea) String() string {
-	return build("lambert_cylindrical_equal_area").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"sp1", cs.Sp1,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs LambertCylindricalEqualArea) Type() string {
+	return "lambert_cylindrical_equal_area"
+}
+
+func (cs LambertCylindricalEqualArea) MarshalJSON() ([]byte, error) {
+	type plain LambertCylindricalEqualArea
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs LambertCylindricalEqualArea) k0(s Spheroid) float64 {
@@ -53,12 +66,24 @@ type LambertCylindricalEqualAreaSpherical struct {
 }
 
 func (cs LambertCylindricalEqualAreaSpherical) String() string {
-	return build("lambert_cylindrical_equal_area_spherical").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"sp1", cs.Sp1,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs LambertCylindricalEqualAreaSpherical) Type() string {
+	return "lambert_cylindrical_equal_area_spherical"
+}
+
+func (cs LambertCylindricalEqualAreaSpherical) MarshalJSON() ([]byte, error) {
+	type plain LambertCylindricalEqualAreaSpherical
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs LambertCylindricalEqualAreaSpherical) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {

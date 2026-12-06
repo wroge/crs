@@ -1,6 +1,9 @@
 package crs
 
-import "math"
+import (
+	"encoding/json"
+	"math"
+)
 
 // timeSpecificEpochTol is the max |coordEpoch − TransformationEpoch| (years)
 // for a time-specific Helmert to participate in path selection.
@@ -45,7 +48,7 @@ func timeSpecificAllowed(op Operation, hasCoordEpoch bool, coordEpoch float64) b
 }
 
 func (t TimeSpecificPositionVector) String() string {
-	return build("time_specific_position_vector").addAll(
+	return build(t.Type()).addAll(
 		"tx", t.Tx,
 		"ty", t.Ty,
 		"tz", t.Tz,
@@ -55,6 +58,18 @@ func (t TimeSpecificPositionVector) String() string {
 		"ds", t.Ds,
 		"epoch", t.TransformationEpoch,
 	).String()
+}
+
+func (t TimeSpecificPositionVector) Type() string {
+	return "time_specific_position_vector"
+}
+
+func (t TimeSpecificPositionVector) MarshalJSON() ([]byte, error) {
+	type plain TimeSpecificPositionVector
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{t.Type(), plain(t)})
 }
 
 func (t TimeSpecificPositionVector) asPositionVector() PositionVector {
@@ -92,7 +107,7 @@ type TimeDependentPositionVector struct {
 }
 
 func (t TimeDependentPositionVector) String() string {
-	return build("time_dependent_position_vector").addAll(
+	return build(t.Type()).addAll(
 		"tx", t.Tx,
 		"ty", t.Ty,
 		"tz", t.Tz,
@@ -109,6 +124,18 @@ func (t TimeDependentPositionVector) String() string {
 		"dds", t.DsRate,
 		"epoch", t.ReferenceEpoch,
 	).String()
+}
+
+func (t TimeDependentPositionVector) Type() string {
+	return "time_dependent_position_vector"
+}
+
+func (t TimeDependentPositionVector) MarshalJSON() ([]byte, error) {
+	type plain TimeDependentPositionVector
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{t.Type(), plain(t)})
 }
 
 func (t TimeDependentPositionVector) at(epoch float64) PositionVector {

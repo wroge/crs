@@ -24,6 +24,10 @@ func TestGN72Examples(t *testing.T) {
 		{"lcc_2sp", 4267, 32040, -96, 28.5, 2963503.91, 254759.80, 0.02},
 		// §3.1.1.2 Lambert Conic Conformal (1SP), JAD69 / Jamaica National Grid.
 		{"lcc_1sp", 4242, 24200, -76.94368333333334, 17.932166666666667, 255966.58, 142493.51, 0.02},
+		// §3.1.1.3 Lambert Conic Conformal (West Orientated), ETRS89 / Faroe Lambert.
+		// The note gives no example. W = FE − r·sinθ with r·sinθ = 116786.7985 from
+		// PROJ's regular LCC, so W = 383213.20 and east = −W.
+		{"lcc_west", 4258, 3145, -6.77, 62.01, -383213.20, 503121.35, 0.01},
 		// §3.1.1.4 Lambert Conic Conformal (2SP Belgium) is TestGN72Belgium.
 		// §3.1.1.6 Lambert Conic Near-Conformal, Deir ez Zor / Levant Zone.
 		{"lcca", 4227, 22700, 34.13646972222222, 37.5215625, 15707.96, 623165.96, 0.05},
@@ -46,6 +50,8 @@ func TestGN72Examples(t *testing.T) {
 		// The note quotes westing and southing. This CRS is easting/northing, so the
 		// signs are opposite and the false origin is zero.
 		{"tmerc_south", 4148, 2053, 28.282633055555556, -25.732028333333334, -71984.49, -2847342.74, 0.05},
+		// §3.2.4.1 Hotine Oblique Mercator (variant B), Timbalai 1948 / R.S.O. Borneo (m).
+		{"hotine_b", 4298, 29873, 115.80550544444444, 5.387253583333333, 679245.73, 596562.78, 0.05},
 		// §3.2.5 Equidistant Cylindrical, WGS 84 / World Equidistant Cylindrical.
 		{"eqc", 4326, 4087, 10, 55, 1113194.91, 6097230.31, 0.02},
 		// §3.3.1.3 Polar Stereographic (variant B), WGS 84 / Australian Antarctic.

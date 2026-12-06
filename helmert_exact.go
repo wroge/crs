@@ -1,7 +1,13 @@
 package crs
 
-import "math"
+import (
+	"encoding/json"
+	"math"
+)
 
+// CoordinateFrameFullMatrix holds its rotations negated, which turns the
+// Coordinate Frame matrix into rotationMatrixExact. String and MarshalJSON
+// print them in the Coordinate Frame convention again.
 type CoordinateFrameFullMatrix struct {
 	Tx float64 `json:"tx"`
 	Ty float64 `json:"ty"`
@@ -13,15 +19,29 @@ type CoordinateFrameFullMatrix struct {
 }
 
 func (m CoordinateFrameFullMatrix) String() string {
-	return build("coordinate_frame_full_matrix").addAll(
+	return build(m.Type()).addAll(
 		"tx", m.Tx,
 		"ty", m.Ty,
 		"tz", m.Tz,
-		"rx", m.Rx,
-		"ry", m.Ry,
-		"rz", m.Rz,
+		"rx", -m.Rx,
+		"ry", -m.Ry,
+		"rz", -m.Rz,
 		"ds", m.Ds,
 	).String()
+}
+
+func (m CoordinateFrameFullMatrix) Type() string {
+	return "coordinate_frame_full_matrix"
+}
+
+// MarshalJSON restores the published Coordinate Frame rotation signs.
+func (m CoordinateFrameFullMatrix) MarshalJSON() ([]byte, error) {
+	type plain CoordinateFrameFullMatrix
+	m.Rx, m.Ry, m.Rz = -m.Rx, -m.Ry, -m.Rz
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{m.Type(), plain(m)})
 }
 
 func (m CoordinateFrameFullMatrix) ToTarget(source, target Spheroid, lon, lat, h float64) (float64, float64, float64, error) {

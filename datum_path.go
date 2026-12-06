@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"slices"
 	"strings"
 	"sync"
 )
@@ -12,12 +13,23 @@ import (
 const maxPathHops = 8
 
 // isHubEquivalent reports whether d may be treated as a free identity hop to/from
-// WGS84. Datums with no exported ops (typically PROJ-ballpark-only in the wild)
-// stay hub-equivalent so CRS remain reachable without exporting ballpark edges.
-// Published null hubs with accuracy/bbox use operation=identity instead of empty.
-// A list emptied by Restrict is not a hub: the published datum still has operations.
+// WGS84. WGS 84 itself and a spheroid with no datum name are hubs. A named datum
+// is a hub only when it publishes no operation. Restrict can empty a list that
+// still has published operations; that datum is not a hub.
 func isHubEquivalent(d Datum) bool {
-	return len(d.Transformations) == 0 && !d.restricted
+	if d.restricted || len(d.Transformations) > 0 {
+		return false
+	}
+	if d.Name == "" || strings.EqualFold(d.Name, "wgs84") {
+		return true
+	}
+
+	published, err := LoadDatum(d.Name)
+	if err != nil {
+		return true
+	}
+
+	return len(published.Transformations) == 0
 }
 
 type revEdge struct {
@@ -36,6 +48,41 @@ type graphEdge struct {
 	to       string
 	accuracy float64
 	inverse  bool
+	// framed edges evaluate their operation in another datum, which needs an
+	// extra path that can be a ballpark one.
+	framed bool
+}
+
+// pathContext holds the settings of one path search.
+type pathContext struct {
+	hasEpoch bool
+	epoch    float64 // coordinate epoch, decimal year
+	// only3D drops operations that move lon and lat but keep the height
+	// while the ellipsoid changes. It is set for the height of such a hop.
+	only3D bool
+}
+
+// allows reports whether op may be used. Time-specific Helmerts need a
+// matching coordinate epoch.
+func (ctx pathContext) allows(op Operation) bool {
+	if !timeSpecificAllowed(op, ctx.hasEpoch, ctx.epoch) {
+		return false
+	}
+
+	return !ctx.only3D || !horizontalOnly(op)
+}
+
+// horizontalOnly reports operations that shift lon and lat between two
+// datums and pass the height through unchanged.
+func horizontalOnly(op Operation) bool {
+	switch o := op.(type) {
+	case HorizontalGrid, GeographicOffset:
+		return true
+	case Inverse:
+		return horizontalOnly(o.Operation)
+	default:
+		return false
+	}
 }
 
 var (
@@ -115,21 +162,20 @@ func datumName(d Datum) string {
 	return strings.ToLower(d.Name)
 }
 
-// outgoingEdges returns graph edges from node that cover (lon, lat), excluding keys in excluded.
+// outgoingEdges returns graph edges from node that cover (glon, lat), excluding keys in excluded.
+// glon is east of Greenwich. The search does not move the point, so a longitude
+// relative to the start datum's prime meridian would be wrong at every other node.
 // Forward and inverse candidates are already ordered by the owner's transformation sort
 // (accuracy, then area); we emit one best edge per neighbor for Dijkstra, but
 // edgesBetween returns all candidates for apply.
-// Time-specific Helmerts are included only when hasCoordEpoch and coordEpoch match.
-func outgoingEdges(node string, lon, lat float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) []graphEdge {
+// ctx decides which operations may be used, see pathContext.allows.
+func outgoingEdges(node string, glon, lat float64, excluded map[edgeKey]bool, ctx pathContext) []graphEdge {
 	revIndex := reverseEdges()
 
 	d, err := LoadDatum(node)
 	if err != nil {
 		return nil
 	}
-
-	// AoU bboxes are Greenwich-based; lon may be relative to this node's PM.
-	glon := lon + d.primeMeridianLongitude()
 
 	best := make(map[string]graphEdge) // neighbor -> best edge
 
@@ -148,7 +194,7 @@ func outgoingEdges(node string, lon, lat float64, excluded map[edgeKey]bool, has
 			continue
 		}
 
-		if !timeSpecificAllowed(t.Operation, hasCoordEpoch, coordEpoch) {
+		if !ctx.allows(t.Operation) {
 			continue
 		}
 
@@ -180,7 +226,7 @@ func outgoingEdges(node string, lon, lat float64, excluded map[edgeKey]bool, has
 			continue
 		}
 
-		if !timeSpecificAllowed(t.Operation, hasCoordEpoch, coordEpoch) {
+		if !ctx.allows(t.Operation) {
 			continue
 		}
 
@@ -206,7 +252,7 @@ func outgoingEdges(node string, lon, lat float64, excluded map[edgeKey]bool, has
 
 // edgesBetween returns all covering edges from→to (forward and inverse), in
 // owner transformation order (accuracy ascending within each owner list).
-func edgesBetween(from, to string, lon, lat float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) []graphEdge {
+func edgesBetween(from, to string, lon, lat float64, excluded map[edgeKey]bool, ctx pathContext) []graphEdge {
 	from = strings.ToLower(from)
 	to = strings.ToLower(to)
 
@@ -220,7 +266,7 @@ func edgesBetween(from, to string, lon, lat float64, excluded map[edgeKey]bool, 
 				continue
 			}
 
-			if !timeSpecificAllowed(t.Operation, hasCoordEpoch, coordEpoch) {
+			if !ctx.allows(t.Operation) {
 				continue
 			}
 
@@ -241,7 +287,7 @@ func edgesBetween(from, to string, lon, lat float64, excluded map[edgeKey]bool, 
 				continue
 			}
 
-			out = append(out, graphEdge{key: k, to: to, accuracy: t.Accuracy, inverse: false})
+			out = append(out, graphEdge{key: k, to: to, accuracy: t.Accuracy, inverse: false, framed: t.Frame != ""})
 		}
 	}
 
@@ -252,7 +298,7 @@ func edgesBetween(from, to string, lon, lat float64, excluded map[edgeKey]bool, 
 				continue
 			}
 
-			if !timeSpecificAllowed(t.Operation, hasCoordEpoch, coordEpoch) {
+			if !ctx.allows(t.Operation) {
 				continue
 			}
 
@@ -273,9 +319,20 @@ func edgesBetween(from, to string, lon, lat float64, excluded map[edgeKey]bool, 
 				continue
 			}
 
-			out = append(out, graphEdge{key: k, to: to, accuracy: t.Accuracy, inverse: true})
+			out = append(out, graphEdge{key: k, to: to, accuracy: t.Accuracy, inverse: true, framed: t.Frame != ""})
 		}
 	}
+
+	slices.SortStableFunc(out, func(a, b graphEdge) int {
+		switch {
+		case a.framed == b.framed:
+			return 0
+		case a.framed:
+			return 1
+		default:
+			return -1
+		}
+	})
 
 	return out
 }
@@ -351,7 +408,7 @@ func betterPath(aCost float64, aHops int, aHub bool, bCost float64, bHops int, b
 }
 
 // findBestPath finds a minimum accumulated-accuracy path from→to covering (lon,lat).
-func findBestPath(from, to Datum, lon, lat float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) ([]string, error) {
+func findBestPath(from, to Datum, lon, lat float64, excluded map[edgeKey]bool, ctx pathContext) ([]string, error) {
 	start := datumName(from)
 	goal := datumName(to)
 
@@ -390,7 +447,8 @@ func findBestPath(from, to Datum, lon, lat float64, excluded map[edgeKey]bool, h
 		core = []string{coreStart}
 	} else {
 		var err error
-		core, err = findBestPathCore(coreStart, coreGoal, lon, lat, excluded, hasCoordEpoch, coordEpoch)
+		glon := lon + from.primeMeridianLongitude()
+		core, err = findBestPathCore(coreStart, coreGoal, glon, lat, excluded, ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -424,7 +482,33 @@ func dedupeConsecutive(path []string) []string {
 	return out
 }
 
-func findBestPathCore(start, goal string, lon, lat float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) ([]string, error) {
+// isVerticalDatum reports whether every operation of the datum only changes
+// the height. Such datums are height references, not horizontal frames.
+func isVerticalDatum(name string) bool {
+	d, err := LoadDatum(name)
+	if err != nil {
+		return false
+	}
+
+	vertical := false
+	for _, t := range d.Transformations {
+		switch t.Operation.(type) {
+		case VerticalGrid, VerticalOffset, VerticalOffsetAndSlope:
+			vertical = true
+		default:
+			return false
+		}
+	}
+
+	return vertical
+}
+
+func findBestPathCore(start, goal string, glon, lat float64, excluded map[edgeKey]bool, ctx pathContext) ([]string, error) {
+	// Height-only edges keep lon and lat and cost a few centimetres, so a
+	// vertical datum tied to several frames would join them for free. Between
+	// two horizontal datums it must not be a stepping stone.
+	throughVertical := isVerticalDatum(start) || isVerticalDatum(goal)
+
 	nodes := []pathNode{{
 		name: start,
 		cost: 0,
@@ -448,8 +532,11 @@ func findBestPathCore(start, goal string, lon, lat float64, excluded map[edgeKey
 		if cur.hops >= maxPathHops {
 			continue
 		}
+		if cur.name != start && !throughVertical && isVerticalDatum(cur.name) {
+			continue
+		}
 
-		for _, e := range outgoingEdges(cur.name, lon, lat, excluded, hasCoordEpoch, coordEpoch) {
+		for _, e := range outgoingEdges(cur.name, glon, lat, excluded, ctx) {
 			nextCost := cur.cost + e.accuracy
 			nextHops := cur.hops + 1
 			viaHub := cur.viaHub
@@ -493,37 +580,199 @@ func reconstructPath(nodes []pathNode, idx int) []string {
 	return rev
 }
 
-func applyEdge(from Datum, e graphEdge, lon, lat, h float64) (float64, float64, float64, error) {
+// applyEdge applies e and returns the accuracy of the operation it used. The
+// owner is loaded by name, so time-dependent operations are evaluated at the
+// coordinate epoch here; Datum.AtEpoch only reaches the end points of a path.
+func applyEdge(e graphEdge, lon, lat, h float64, ctx pathContext) (float64, float64, float64, Accuracy, error) {
 	owner, err := LoadDatum(e.key.owner)
 	if err != nil {
-		return 0, 0, 0, err
+		return 0, 0, 0, Accuracy{}, err
 	}
 	if e.key.index < 0 || e.key.index >= len(owner.Transformations) {
-		return 0, 0, 0, UnsupportedError{Err: errors.New("invalid transformation index")}
+		return 0, 0, 0, Accuracy{}, UnsupportedError{Err: errors.New("invalid transformation index")}
 	}
 	t := owner.Transformations[e.key.index]
-	if e.inverse {
-		return t.FromDatum(owner.Spheroid, lon, lat, h)
+	if ctx.hasEpoch {
+		t.Operation = operationAtEpoch(t.Operation, ctx.epoch)
 	}
-	// Forward: owner must be `from`.
-	_ = from
-	return t.ToDatum(owner.Spheroid, lon, lat, h)
+	t = owner.withMeridian(t)
+	acc := Accuracy{}.add(t)
+
+	if t.Frame != "" && t.Target != nil && t.Frame != strings.ToLower(t.Target.Name) {
+		hF, frameAcc, ok, err := applyInFrame(t, e.inverse, lon, lat, h, ctx)
+		if err != nil {
+			return 0, 0, 0, Accuracy{}, err
+		}
+		if ok {
+			return lon, lat, hF, acc.plus(frameAcc), nil
+		}
+		// The geoid belongs to another ellipsoid. Applying it here can miss
+		// the height by tens of metres, so the published accuracy does not hold.
+		acc.Ballpark = true
+	}
+
+	src, dst := e.key.owner, ""
+	if t.Target != nil {
+		dst = strings.ToLower(t.Target.Name)
+	}
+	if e.inverse {
+		src, dst = dst, src
+	}
+
+	lon0, lat0, h0 := lon, lat, h
+	if e.inverse {
+		lon, lat, h, err = t.FromDatum(owner.Spheroid, lon, lat, h)
+	} else {
+		lon, lat, h, err = t.ToDatum(owner.Spheroid, lon, lat, h)
+	}
+	if err != nil {
+		return 0, 0, 0, Accuracy{}, err
+	}
+	if ctx.only3D || !horizontalOnly(t.Operation) {
+		return lon, lat, h, acc, nil
+	}
+
+	if h3, hAcc, ok := heightAcross(src, dst, lon0, lat0, h0, ctx); ok {
+		return lon, lat, h3, acc.plus(hAcc), nil
+	}
+	if differentEllipsoid(src, dst) {
+		acc.Ballpark = true
+	}
+
+	return lon, lat, h, acc, nil
 }
 
-func applyHop(fromName, toName string, lon, lat, h float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) (float64, float64, float64, []edgeKey, error) {
+// applyInFrame applies the vertical operation of t on the ellipsoidal heights
+// of t.Frame instead of those of t.Target. lon and lat stay in the target
+// datum. Forward turns a height of the owner into a target ellipsoidal
+// height; inverse does the opposite. A ballpark path to the frame is still
+// used: a geoid on the wrong ellipsoid is off by tens of metres. ok is false
+// when there is no path at all; the caller then applies t on the target's
+// heights and marks the result ballpark.
+func applyInFrame(t Transformation, inverse bool, lon, lat, h float64, ctx pathContext) (float64, Accuracy, bool, error) {
+	x, err := LoadDatum(t.Target.Name)
+	if err != nil {
+		return 0, Accuracy{}, false, nil
+	}
+
+	f, err := LoadDatum(t.Frame)
+	if err != nil {
+		return 0, Accuracy{}, false, nil
+	}
+
+	if inverse {
+		lonF, latF, hF, acc, err := transformPath(x, f, lon, lat, h, ctx)
+		if err != nil {
+			return 0, Accuracy{}, false, nil
+		}
+
+		_, _, height, err := t.Operation.FromTarget(f.Spheroid, f.Spheroid, lonF, latF, hF)
+
+		return height, acc, err == nil, err
+	}
+
+	lonF, latF, _, acc, err := transformPath(x, f, lon, lat, 0, ctx)
+	if err != nil {
+		return 0, Accuracy{}, false, nil
+	}
+
+	_, _, hF, err := t.Operation.ToTarget(f.Spheroid, f.Spheroid, lonF, latF, h)
+	if err != nil {
+		return 0, Accuracy{}, false, err
+	}
+
+	_, _, hX, back, err := transformPath(f, x, lonF, latF, hF, ctx)
+	if err != nil {
+		return 0, Accuracy{}, false, nil
+	}
+
+	return hX, acc.cover(back), true, nil
+}
+
+// heightAcross returns the ellipsoidal height in dst for a point in src from
+// the best path without horizontal-only operations, and the accuracy of that
+// path. A grid shift such as NTv2 moves lon and lat but keeps the height on
+// the source ellipsoid, which can be tens of metres off on the target
+// ellipsoid. ok is false when no such path exists.
+func heightAcross(src, dst string, lon, lat, h float64, ctx pathContext) (float64, Accuracy, bool) {
+	from, err := LoadDatum(src)
+	if err != nil {
+		return 0, Accuracy{}, false
+	}
+
+	to, err := LoadDatum(dst)
+	if err != nil {
+		return 0, Accuracy{}, false
+	}
+
+	ctx.only3D = true
+
+	_, _, h, acc, err := transformPath(from, to, lon, lat, h, ctx)
+
+	return h, acc, err == nil
+}
+
+func differentEllipsoid(src, dst string) bool {
+	a, errA := LoadDatum(src)
+	b, errB := LoadDatum(dst)
+	if errA != nil || errB != nil {
+		return true
+	}
+
+	return a.Spheroid.A != b.Spheroid.A || a.Spheroid.Fi != b.Spheroid.Fi
+}
+
+// transformPath transforms along the best path from→to. When an edge fails,
+// for example because a grid is missing, it is excluded and the search runs
+// again.
+func transformPath(from, to Datum, lon, lat, h float64, ctx pathContext) (float64, float64, float64, Accuracy, error) {
+	excluded := make(map[edgeKey]bool)
+	var lastErr error
+
+	for {
+		path, err := findBestPath(from, to, lon, lat, excluded, ctx)
+		if err != nil {
+			if lastErr != nil {
+				return 0, 0, 0, Accuracy{}, lastErr
+			}
+			return 0, 0, 0, Accuracy{}, err
+		}
+
+		outLon, outLat, outH, acc, failed, err := applyPath(path, lon, lat, h, excluded, ctx)
+		if err == nil {
+			return outLon, outLat, outH, acc, nil
+		}
+
+		lastErr = err
+		grew := false
+		for _, k := range failed {
+			if !excluded[k] {
+				excluded[k] = true
+				grew = true
+			}
+		}
+
+		if !grew {
+			return 0, 0, 0, Accuracy{}, lastErr
+		}
+	}
+}
+
+// applyHop returns the accuracy of the operation it applied. The identity hop
+// to a datum without published operations is a ballpark transformation.
+func applyHop(fromName, toName string, lon, lat, h float64, excluded map[edgeKey]bool, ctx pathContext) (float64, float64, float64, Accuracy, []edgeKey, error) {
 	from, err := LoadDatum(fromName)
 	if err != nil {
-		return 0, 0, 0, nil, err
+		return 0, 0, 0, Accuracy{}, nil, err
 	}
 	toDatum, toErr := LoadDatum(toName)
 
-	cands := edgesBetween(fromName, toName, lon, lat, excluded, hasCoordEpoch, coordEpoch)
+	cands := edgesBetween(fromName, toName, lon, lat, excluded, ctx)
 	if len(cands) == 0 {
-		// Identity hop between WGS84 and a hub-equivalent datum (no published ops).
 		if toErr == nil && identityHopAllowed(from, toDatum, fromName, toName) {
-			return lon, lat, h, nil, nil
+			return lon, lat, h, Accuracy{Ballpark: true}, nil, nil
 		}
-		return 0, 0, 0, nil, UnsupportedError{
+		return 0, 0, 0, Accuracy{}, nil, UnsupportedError{
 			Err: fmt.Errorf("no transformation from %s to %s", fromName, toName),
 		}
 	}
@@ -532,17 +781,17 @@ func applyHop(fromName, toName string, lon, lat, h float64, excluded map[edgeKey
 	tried := make([]edgeKey, 0, len(cands))
 	for _, e := range cands {
 		tried = append(tried, e.key)
-		outLon, outLat, outH, err := applyEdge(from, e, lon, lat, h)
+		outLon, outLat, outH, acc, err := applyEdge(e, lon, lat, h, ctx)
 		if err != nil {
 			lastErr = err
 			continue
 		}
-		return outLon, outLat, outH, tried, nil
+		return outLon, outLat, outH, acc, tried, nil
 	}
 	if lastErr == nil {
 		lastErr = UnsupportedError{Err: errors.New("no valid transformation found")}
 	}
-	return 0, 0, 0, tried, lastErr
+	return 0, 0, 0, Accuracy{}, tried, lastErr
 }
 
 func identityHopAllowed(from, to Datum, fromName, toName string) bool {
@@ -551,24 +800,28 @@ func identityHopAllowed(from, to Datum, fromName, toName string) bool {
 	return fromEq && toEq
 }
 
-func applyPath(nodes []string, lon, lat, h float64, excluded map[edgeKey]bool, hasCoordEpoch bool, coordEpoch float64) (float64, float64, float64, []edgeKey, error) {
-	if len(nodes) < 2 {
-		return lon, lat, h, nil, nil
-	}
-
-	var failed []edgeKey
+func applyPath(nodes []string, lon, lat, h float64, excluded map[edgeKey]bool, ctx pathContext) (float64, float64, float64, Accuracy, []edgeKey, error) {
+	var (
+		acc    Accuracy
+		failed []edgeKey
+	)
 
 	for i := 0; i < len(nodes)-1; i++ {
-		var tried []edgeKey
-		var err error
+		var (
+			hop   Accuracy
+			tried []edgeKey
+			err   error
+		)
 
-		lon, lat, h, tried, err = applyHop(nodes[i], nodes[i+1], lon, lat, h, excluded, hasCoordEpoch, coordEpoch)
+		lon, lat, h, hop, tried, err = applyHop(nodes[i], nodes[i+1], lon, lat, h, excluded, ctx)
 
 		failed = append(failed, tried...)
 		if err != nil {
-			return 0, 0, 0, failed, err
+			return 0, 0, 0, Accuracy{}, failed, err
 		}
+		acc.Metres += hop.Metres
+		acc.Ballpark = acc.Ballpark || hop.Ballpark
 	}
 
-	return lon, lat, h, nil, nil
+	return lon, lat, h, acc, nil, nil
 }

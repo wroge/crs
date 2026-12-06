@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -13,13 +14,25 @@ type ColombiaUrban struct {
 }
 
 func (cs ColombiaUrban) String() string {
-	return build("colombia_urban").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 		"h0", cs.H0,
 	).String()
+}
+
+func (cs ColombiaUrban) Type() string {
+	return "colombia_urban"
+}
+
+func (cs ColombiaUrban) MarshalJSON() ([]byte, error) {
+	type plain ColombiaUrban
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs ColombiaUrban) consts(s Spheroid) (A, B, C, D, rho0, h0a float64) {

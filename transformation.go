@@ -12,10 +12,19 @@ type Operation interface {
 }
 
 type Transformation struct {
-	EPSG        int         `json:"epsg,omitempty"`
-	Name        string      `json:"name,omitempty"`
-	Target      *Datum      `json:"target"`
-	Accuracy    float64     `json:"accuracy"`
+	Name string `json:"name,omitempty"`
+	// EPSG is the operation code, for example 15869 for "DHDN to WGS 84 (3)".
+	// Zero means EPSG published no single code for this hop. A ballpark hop has none.
+	EPSG     int     `json:"epsg,omitempty"`
+	Target   *Datum  `json:"target"`
+	Accuracy float64 `json:"accuracy"`
+	// Ballpark marks a stand-in without a published transformation, such as
+	// PROJ's prime meridian shift to WGS 84. Accuracy is then only a path cost.
+	Ballpark bool `json:"ballpark,omitempty"`
+	// Frame names the geodetic datum whose ellipsoidal heights a vertical
+	// operation is defined on, when that is not the target. A compound datum
+	// such as DB_REF + GNTRANS2016 uses a geoid published for ETRS89.
+	Frame       string      `json:"frame,omitempty"`
 	BoundingBox BoundingBox `json:"bbox"`
 	Operation   Operation   `json:"operation"`
 }
@@ -30,20 +39,26 @@ func (t Transformation) requireTarget() error {
 	return nil
 }
 
+// String uses the datum file order. The parser starts a transformation at
+// accuracy=, so every other key must follow it.
 func (t Transformation) String() string {
-	b := build("").addAll(
-		"operation", t.Operation,
-		"target", t.Target.Name,
-		"accuracy", t.Accuracy,
-		"bbox", t.BoundingBox,
-	)
+	b := build("").add("accuracy", formatFloat(t.Accuracy)).add("bbox", t.BoundingBox)
 	if t.EPSG != 0 {
 		b = b.add("epsg", strconv.Itoa(t.EPSG))
+	}
+	if t.Ballpark {
+		b = b.add("ballpark", "true")
 	}
 	if t.Name != "" {
 		b = b.add("name", quoteToken(t.Name))
 	}
-	return b.String()
+	if t.Target != nil {
+		b = b.add("target", t.Target.Name)
+	}
+	if t.Frame != "" {
+		b = b.add("frame", t.Frame)
+	}
+	return b.add("operation", t.Operation).String()
 }
 
 // MarshalJSON encodes one hop. Target is the datum name, not the datum value,
@@ -53,24 +68,24 @@ func (t Transformation) MarshalJSON() ([]byte, error) {
 	if t.Target != nil {
 		target = t.Target.Name
 	}
-	var operation any
-	if t.Operation != nil {
-		operation = jsonType{t.Operation}
-	}
 	return json.Marshal(struct {
-		EPSG        int         `json:"epsg,omitempty"`
 		Name        string      `json:"name,omitempty"`
+		EPSG        int         `json:"epsg,omitempty"`
 		Target      string      `json:"target"`
 		Accuracy    float64     `json:"accuracy"`
+		Ballpark    bool        `json:"ballpark,omitempty"`
+		Frame       string      `json:"frame,omitempty"`
 		BoundingBox BoundingBox `json:"bbox"`
-		Operation   any         `json:"operation"`
+		Operation   Operation   `json:"operation"`
 	}{
-		EPSG:        t.EPSG,
 		Name:        t.Name,
+		EPSG:        t.EPSG,
 		Target:      target,
 		Accuracy:    t.Accuracy,
+		Ballpark:    t.Ballpark,
+		Frame:       t.Frame,
 		BoundingBox: t.BoundingBox,
-		Operation:   operation,
+		Operation:   t.Operation,
 	})
 }
 

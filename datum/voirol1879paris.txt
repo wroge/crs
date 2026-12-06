@@ -1,2 +1,2 @@
 spheroid=clarke1880ign epsg=6821
-accuracy=0 bbox=-180,-90,180,90 name="Transformation from Voirol 1879 (Paris) to Voirol 1879 (Paris) altered to use prime meridian of WGS 84" operation=longitude_rotation lon=2.33722917
+accuracy=999 bbox=-180,-90,180,90 ballpark=true name="Transformation from Voirol 1879 (Paris) to Voirol 1879 (Paris) altered to use prime meridian of WGS 84" operation=longitude_rotation lon=2.33722917

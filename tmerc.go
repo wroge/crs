@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -14,7 +15,7 @@ type TransverseMercator struct {
 }
 
 func (cs TransverseMercator) String() string {
-	return build("transverse_mercator").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"scale", cs.Scale,
@@ -22,6 +23,18 @@ func (cs TransverseMercator) String() string {
 		"northf", cs.Northf,
 		"zone_width", cs.ZoneWidth,
 	).String()
+}
+
+func (cs TransverseMercator) Type() string {
+	return "transverse_mercator"
+}
+
+func (cs TransverseMercator) MarshalJSON() ([]byte, error) {
+	type plain TransverseMercator
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs TransverseMercator) zone(lon float64) int {

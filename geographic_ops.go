@@ -1,14 +1,29 @@
 package crs
 
+import "encoding/json"
+
 // LongitudeRotation shifts longitude between a local prime meridian and Greenwich
-// (or another Greenwich-oriented sibling). Lon is degrees east of Greenwich for
-// the local meridian: ToTarget adds Lon (local → Greenwich-oriented), FromTarget subtracts.
+// (or another Greenwich-oriented sibling). Lon is the published offset, degrees
+// east of Greenwich. When that offset is the datum meridian, the hop uses
+// Datum.PrimeMeridian. ToTarget adds it (local → Greenwich-oriented), FromTarget subtracts.
 type LongitudeRotation struct {
 	Lon float64 `json:"lon"`
 }
 
 func (l LongitudeRotation) String() string {
-	return build("longitude_rotation").addAll("lon", l.Lon).String()
+	return build(l.Type()).addAll("lon", l.Lon).String()
+}
+
+func (l LongitudeRotation) Type() string {
+	return "longitude_rotation"
+}
+
+func (l LongitudeRotation) MarshalJSON() ([]byte, error) {
+	type plain LongitudeRotation
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{l.Type(), plain(l)})
 }
 
 func (l LongitudeRotation) ToTarget(source, target Spheroid, lon, lat, h float64) (float64, float64, float64, error) {
@@ -23,8 +38,20 @@ func (l LongitudeRotation) FromTarget(source, target Spheroid, lon0, lat0, h0 fl
 // kept so accuracy and area-of-use still participate in path selection.
 type Identity struct{}
 
-func (Identity) String() string {
+func (v Identity) String() string {
+	return v.Type()
+}
+
+func (v Identity) Type() string {
 	return "identity"
+}
+
+func (v Identity) MarshalJSON() ([]byte, error) {
+	type plain Identity
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{v.Type(), plain(v)})
 }
 
 func (Identity) ToTarget(source, target Spheroid, lon, lat, h float64) (float64, float64, float64, error) {
@@ -41,10 +68,22 @@ type GeographicOffset struct {
 }
 
 func (o GeographicOffset) String() string {
-	return build("geographic_offset").addAll(
+	return build(o.Type()).addAll(
 		"lat", o.Lat,
 		"lon", o.Lon,
 	).String()
+}
+
+func (o GeographicOffset) Type() string {
+	return "geographic_offset"
+}
+
+func (o GeographicOffset) MarshalJSON() ([]byte, error) {
+	type plain GeographicOffset
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{o.Type(), plain(o)})
 }
 
 func (o GeographicOffset) deg() (dLon, dLat float64) {
@@ -68,11 +107,23 @@ type Geographic3dOffset struct {
 }
 
 func (o Geographic3dOffset) String() string {
-	return build("geographic_3d_offset").addAll(
+	return build(o.Type()).addAll(
 		"lat", o.Lat,
 		"lon", o.Lon,
 		"h", o.H,
 	).String()
+}
+
+func (o Geographic3dOffset) Type() string {
+	return "geographic_3d_offset"
+}
+
+func (o Geographic3dOffset) MarshalJSON() ([]byte, error) {
+	type plain Geographic3dOffset
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{o.Type(), plain(o)})
 }
 
 func (o Geographic3dOffset) ToTarget(source, target Spheroid, lon, lat, h float64) (float64, float64, float64, error) {

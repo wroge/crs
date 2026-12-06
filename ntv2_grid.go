@@ -261,15 +261,18 @@ func (g *horizontalGridData) FromWGS84(lon, lat float64) (float64, float64, erro
 	return qlon, qlat, nil
 }
 
+// Shift returns the offsets at (lon, lat). The longitude is also tried
+// shifted by ±360°, so grids stored as 0..360° serve -180..180° input.
 func (g *horizontalGridData) Shift(lon, lat float64) (dlon, dlat float64, err error) {
-	idx := g.selectSubgrid(lon, lat)
-	if idx < 0 {
-		return 0, 0, OutOfBoundsError{
-			Err: fmt.Errorf("coordinate: [%f, %f]: %s", lon, lat, g.File),
+	for _, l := range [...]float64{lon, lon - 360, lon + 360} {
+		if idx := g.selectSubgrid(l, lat); idx >= 0 {
+			return g.subGrids[idx].shift(l, lat)
 		}
 	}
 
-	return g.subGrids[idx].shift(lon, lat)
+	return 0, 0, OutOfBoundsError{
+		Err: fmt.Errorf("coordinate: [%f, %f]: %s", lon, lat, g.File),
+	}
 }
 
 func (g *horizontalGridData) selectSubgrid(lon, lat float64) int {
@@ -399,6 +402,12 @@ func (sg subGrid) shift(lon, lat float64) (dlon, dlat float64, err error) {
 		(1-dx)*dy*float64(sne[0]) + dx*dy*float64(snw[0])
 	lonsv := (1-dx)*(1-dy)*float64(sse[1]) + dx*(1-dy)*float64(ssw[1]) +
 		(1-dx)*dy*float64(sne[1]) + dx*dy*float64(snw[1])
+
+	if math.IsNaN(latsv) || math.IsNaN(lonsv) {
+		return 0, 0, OutOfBoundsError{
+			Err: fmt.Errorf("coordinate: [%f, %f]: %s: no data", lon, lat, sg.Name),
+		}
+	}
 
 	return -lonsv / 3600, latsv / 3600, nil
 }

@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -13,13 +14,25 @@ type ObliqueStereographic struct {
 }
 
 func (cs ObliqueStereographic) String() string {
-	return build("oblique_stereographic").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"scale", cs.Scale,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs ObliqueStereographic) Type() string {
+	return "oblique_stereographic"
+}
+
+func (cs ObliqueStereographic) MarshalJSON() ([]byte, error) {
+	type plain ObliqueStereographic
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 type obliqueStereoConsts struct {

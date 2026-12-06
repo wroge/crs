@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -13,13 +14,25 @@ type PolarStereographicA struct {
 }
 
 func (cs PolarStereographicA) String() string {
-	return build("polar_stereographic_a").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"scale", cs.Scale,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs PolarStereographicA) Type() string {
+	return "polar_stereographic_a"
+}
+
+func (cs PolarStereographicA) MarshalJSON() ([]byte, error) {
+	type plain PolarStereographicA
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs PolarStereographicA) south() bool {
@@ -49,12 +62,24 @@ type PolarStereographicB struct {
 }
 
 func (cs PolarStereographicB) String() string {
-	return build("polar_stereographic_b").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs PolarStereographicB) Type() string {
+	return "polar_stereographic_b"
+}
+
+func (cs PolarStereographicB) MarshalJSON() ([]byte, error) {
+	type plain PolarStereographicB
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs PolarStereographicB) south() bool {
@@ -85,12 +110,24 @@ type PolarStereographicC struct {
 }
 
 func (cs PolarStereographicC) String() string {
-	return build("polar_stereographic_c").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs PolarStereographicC) Type() string {
+	return "polar_stereographic_c"
+}
+
+func (cs PolarStereographicC) MarshalJSON() ([]byte, error) {
+	type plain PolarStereographicC
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs PolarStereographicC) south() bool {

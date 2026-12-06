@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -20,7 +21,9 @@ const usage = `crs transforms coordinates.
   crs info datum <name>
   crs info spheroid <name>
 
-<from>, <to>, and <definition> are an EPSG code or a definition string.
+<from> and <to> are a CRS code (4326 or EPSG:4326) or a definition string.
+crs info also accepts an ellipsoid, datum, or operation code, such as 7022,
+6326, or 15869. Flags may come before or after the arguments.
 Columns are longitude, latitude, height, or easting, northing, height, or X, Y, Z.
 Geographic coordinates are longitude first, not latitude first as in cs2cs.
 
@@ -32,6 +35,10 @@ const transformUsage = `usage: crs transform [flags] <from> <to>
 
 Read one point per line from stdin. Two numbers are enough; the height is then 0.
 Geographic coordinates are longitude first, not latitude first as in cs2cs.
+-accuracy appends the summed published accuracy of the datum operations in metres,
+or "ballpark" where a datum without a published transformation is treated as
+identical to its neighbour. Such points can be off by hundreds of metres.
+-strict fails them instead.
 
 `
 
@@ -40,11 +47,23 @@ const infoUsage = `usage: crs info <definition>
        crs info spheroid <name>
 
 Print a coordinate reference system, a datum, or a spheroid.
-<definition> is an EPSG code or a definition string.
--bbox on a datum keeps transformations whose area intersects minLon,minLat,maxLon,maxLat.
--expand replaces a datum name with its transformations and a spheroid name with a and fi.
+<definition> is a CRS code (4326 or EPSG:4326), an ellipsoid, datum, or
+operation code (7022, 6326, 15869), or a definition string.
+A datum file's epsg is the datum code. A spheroid file's epsg is the ellipsoid
+code. A transformation's epsg is the operation code. The one-line form names the
+record: spheroid=international1924, datum=wgs84, and the operation's name.
+-pretty prints each on its own line.
+-bbox keeps transformations whose area intersects minLon,minLat,maxLon,maxLat.
+It applies to a datum name, a datum code, and an operation code. A spheroid or a
+coordinate reference system alone has no such area.
+-expand replaces a spheroid name with a and fi. On a CRS line it also replaces
+the datum name with that datum's values. A datum or operation line keeps datum=
+and the operation name. The CRS line keeps a single epsg, the datum code.
+-pretty -expand also prints the ellipsoid code under the spheroid.
 -pretty keeps the datum and spheroid names and indents the values that belong to them.
--json prints the library values as objects. -pretty indents that JSON.
+-json prints the library values as objects. A code is an object with crs,
+spheroid, datum, and operations; empty fields are left out. datum and spheroid
+by name stay the record itself. -pretty indents that JSON.
 `
 
 func main() {
@@ -84,12 +103,14 @@ func cmdTransform(args []string, stdin io.Reader, stdout, stderr io.Writer) int 
 		decimals int
 		roundOut bool
 		dirs     repeatFlag
+		showAcc  bool
+		strict   bool
 	)
 
 	fs.Func("epoch", "coordinate epoch as a decimal year", func(s string) error {
 		v, err := strconv.ParseFloat(s, 64)
-		if err != nil {
-			return fmt.Errorf("epoch: %w", err)
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
+			return errors.New("want a decimal year")
 		}
 		epoch = v
 		epochSet = true
@@ -98,17 +119,19 @@ func cmdTransform(args []string, stdin io.Reader, stdout, stderr io.Writer) int 
 	fs.Var(&dirs, "grid-dir", "directory of local grid files (repeatable)")
 	fs.StringVar(&cdn, "grid-cdn", "", "base URL for grid downloads")
 	fs.StringVar(&cache, "cache", "", "directory for grids downloaded from the CDN")
-	fs.Func("d", "round output to this many decimal places", func(s string) error {
+	fs.Func("d", fmt.Sprintf("round output to this many decimal places (0-%d)", crs.MaxDecimals), func(s string) error {
 		v, err := strconv.Atoi(s)
-		if err != nil || v < 0 {
-			return errors.New("d: want a non-negative integer")
+		if err != nil || v < 0 || v > crs.MaxDecimals {
+			return fmt.Errorf("want an integer from 0 to %d", crs.MaxDecimals)
 		}
 		decimals = v
 		roundOut = true
 		return nil
 	})
+	fs.BoolVar(&showAcc, "accuracy", false, "append the datum accuracy in metres, or ballpark")
+	fs.BoolVar(&strict, "strict", false, "fail points that need a datum hop without a published transformation")
 
-	if err := fs.Parse(args); err != nil {
+	if err := fs.Parse(flagsFirst(args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
@@ -131,12 +154,10 @@ func cmdTransform(args []string, stdin io.Reader, stdout, stderr io.Writer) int 
 		return finish(2, writef(stderr, "%s: %v\n", toArg, err))
 	}
 
-	var fn crs.TransformFunc
 	if epochSet {
-		fn, err = from.AtEpoch(epoch).TransformTo(to.AtEpoch(epoch))
-	} else {
-		fn, err = from.TransformTo(to)
+		from, to = from.AtEpoch(epoch), to.AtEpoch(epoch)
 	}
+	fn, err := from.TransformToWithAccuracy(to)
 	if err != nil {
 		return finish(2, writef(stderr, "%s -> %s: %v\n", fromArg, toArg, err))
 	}
@@ -144,7 +165,14 @@ func cmdTransform(args []string, stdin io.Reader, stdout, stderr io.Writer) int 
 		fn = fn.Round(decimals)
 	}
 
-	return stream(fn, roundOut, decimals, stdin, stdout, stderr)
+	return stream(fn, output{round: roundOut, decimals: decimals, accuracy: showAcc, strict: strict}, stdin, stdout, stderr)
+}
+
+type output struct {
+	round    bool
+	decimals int
+	accuracy bool
+	strict   bool
 }
 
 func cmdInfo(args []string, stdout, stderr io.Writer) int {
@@ -175,10 +203,7 @@ func cmdInfo(args []string, stdout, stderr io.Writer) int {
 	}
 	switch fs.NArg() {
 	case 1:
-		if bboxSet {
-			return finish(2, writef(stderr, "-bbox applies to a datum\n"))
-		}
-		return showCRS(fs.Arg(0), expand, pretty, asJSON, stdout, stderr)
+		return showCRS(fs.Arg(0), bbox, bboxSet, expand, pretty, asJSON, stdout, stderr)
 	case 2:
 		switch fs.Arg(0) {
 		case "datum":
@@ -198,7 +223,14 @@ func cmdInfo(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-func showCRS(arg string, expand, pretty, asJSON bool, stdout, stderr io.Writer) int {
+func showCRS(arg string, bbox crs.BoundingBox, bboxSet, expand, pretty, asJSON bool, stdout, stderr io.Writer) int {
+	if code, ok := catalogCode(arg); ok {
+		return showCatalog(code, bbox, bboxSet, expand, pretty, asJSON, stdout, stderr)
+	}
+	if bboxSet {
+		return finish(2, writef(stderr, "-bbox applies to a datum\n"))
+	}
+
 	sys, err := load(arg)
 	if err != nil {
 		return finish(2, writef(stderr, "%s: %v\n", arg, err))
@@ -208,6 +240,137 @@ func showCRS(arg string, expand, pretty, asJSON bool, stdout, stderr io.Writer) 
 	}
 
 	return finish(0, writef(stdout, "%s\n", renderCRS(sys, expand, pretty)))
+}
+
+// catalogCode accepts 7022 and EPSG:7022. A definition string is not a code.
+func catalogCode(s string) (int, bool) {
+	s = strings.TrimSpace(s)
+	if n, err := strconv.Atoi(s); err == nil {
+		return n, true
+	}
+	prefix, num, ok := strings.Cut(s, ":")
+	if !ok || !strings.EqualFold(prefix, "epsg") {
+		return 0, false
+	}
+	n, err := strconv.Atoi(num)
+	if err != nil {
+		return 0, false
+	}
+	return n, true
+}
+
+// showCatalog prints every record that carries code. Text for a single kind
+// matches a named lookup. JSON for a code is always an envelope, so 31300 and
+// 7022 decode the same way as a code that is more than one record.
+func showCatalog(code int, bbox crs.BoundingBox, bboxSet, expand, pretty, asJSON bool, stdout, stderr io.Writer) int {
+	hit, ok := crs.DescribeEPSG(code)
+	if !ok {
+		return finish(2, writef(stderr, "%d: epsg not found: %d\n", code, code))
+	}
+	if bboxSet && hit.Datum == nil && len(hit.Operations) == 0 {
+		if hit.CRS == nil && hit.Spheroid != nil {
+			return finish(2, writef(stderr, "-bbox does not apply to a spheroid\n"))
+		}
+		return finish(2, writef(stderr, "-bbox applies to a datum\n"))
+	}
+	if bboxSet {
+		if hit.Datum != nil {
+			d, err := hit.Datum.Restrict(bbox)
+			if err != nil {
+				return finish(2, writef(stderr, "%d: %v\n", code, err))
+			}
+			hit.Datum = &d
+		}
+		ops, err := restrictOperations(hit.Operations, bbox)
+		if err != nil {
+			return finish(2, writef(stderr, "%d: %v\n", code, err))
+		}
+		hit.Operations = ops
+		if hit.Datum == nil && len(hit.Operations) == 0 && hit.CRS == nil {
+			return finish(2, writef(stderr, "%d: no transformation in the area of use\n", code))
+		}
+	}
+	if hit.Datum != nil && len(hit.Operations) > 0 {
+		kept := make([]crs.Datum, 0, len(hit.Operations))
+		for _, d := range hit.Operations {
+			if d.Name != hit.Datum.Name {
+				kept = append(kept, d)
+			}
+		}
+		hit.Operations = kept
+	}
+
+	if asJSON {
+		return finish(0, writeJSON(catalogDoc(hit), pretty, stdout))
+	}
+	if hit.CRS == nil && hit.Spheroid != nil && hit.Datum == nil && len(hit.Operations) == 0 {
+		return finish(0, writef(stdout, "%s\n", spheroidText(*hit.Spheroid, pretty)))
+	}
+	if hit.CRS == nil && hit.Datum != nil && hit.Spheroid == nil && len(hit.Operations) == 0 {
+		return finish(0, writef(stdout, "%s\n", datumText(*hit.Datum, expand, pretty)))
+	}
+	if hit.CRS != nil && hit.Spheroid == nil && hit.Datum == nil && len(hit.Operations) == 0 {
+		return finish(0, writef(stdout, "%s\n", renderCRS(*hit.CRS, expand, pretty)))
+	}
+
+	var parts []string
+	if hit.CRS != nil {
+		parts = append(parts, renderCRS(*hit.CRS, expand, pretty))
+	}
+	if hit.Spheroid != nil {
+		parts = append(parts, spheroidText(*hit.Spheroid, pretty))
+	}
+	if hit.Datum != nil {
+		parts = append(parts, datumText(*hit.Datum, expand, pretty))
+	}
+	if len(hit.Operations) > 0 {
+		parts = append(parts, formatOperations(hit.Operations, expand, pretty))
+	}
+	return finish(0, writef(stdout, "%s\n", strings.Join(parts, "\n\n")))
+}
+
+func restrictOperations(datums []crs.Datum, bbox crs.BoundingBox) ([]crs.Datum, error) {
+	kept := make([]crs.Datum, 0, len(datums))
+	for _, d := range datums {
+		d, err := d.Restrict(bbox)
+		if err != nil {
+			return nil, err
+		}
+		if len(d.Transformations) == 0 {
+			continue
+		}
+		kept = append(kept, d)
+	}
+	return kept, nil
+}
+
+func catalogDoc(hit crs.EPSGHit) map[string]any {
+	doc := map[string]any{}
+	if hit.CRS != nil {
+		doc["crs"] = *hit.CRS
+	}
+	if hit.Spheroid != nil {
+		doc["spheroid"] = *hit.Spheroid
+	}
+	if hit.Datum != nil {
+		doc["datum"] = *hit.Datum
+	}
+	if len(hit.Operations) > 0 {
+		doc["operations"] = hit.Operations
+	}
+	return doc
+}
+
+func formatOperations(datums []crs.Datum, expand, pretty bool) string {
+	parts := make([]string, len(datums))
+	for i, d := range datums {
+		parts[i] = datumText(d, expand, pretty)
+	}
+	sep := "\n"
+	if pretty {
+		sep = "\n\n"
+	}
+	return strings.Join(parts, sep)
 }
 
 func showDatum(name string, bbox crs.BoundingBox, bboxSet, expand, pretty, asJSON bool, stdout, stderr io.Writer) int {
@@ -226,14 +389,7 @@ func showDatum(name string, bbox crs.BoundingBox, bboxSet, expand, pretty, asJSO
 		return finish(0, writeJSON(d, pretty, stdout))
 	}
 
-	text := d.String()
-	switch {
-	case pretty:
-		text = prettyDatum(d, expand, true)
-	case expand:
-		text = expandedDatumLine(d)
-	}
-	return finish(0, writef(stdout, "%s\n", text))
+	return finish(0, writef(stdout, "%s\n", datumText(d, expand, pretty)))
 }
 
 func showSpheroid(name string, pretty, asJSON bool, stdout, stderr io.Writer) int {
@@ -245,11 +401,40 @@ func showSpheroid(name string, pretty, asJSON bool, stdout, stderr io.Writer) in
 		return finish(0, writeJSON(s, pretty, stdout))
 	}
 
-	text := s.String()
+	return finish(0, writef(stdout, "%s\n", spheroidText(s, pretty)))
+}
+
+// spheroidText names the ellipsoid. The parameter string is the spheroid file
+// and has no name of its own, so a code lookup such as 7022 would otherwise
+// show only a, fi, and epsg.
+func spheroidText(s crs.Spheroid, pretty bool) string {
 	if pretty {
-		text = "spheroid=" + s.Name + "\n  " + strings.Join(strings.Fields(text), "\n  ")
+		return "spheroid=" + s.Name + "\n  " + strings.Join(strings.Fields(s.String()), "\n  ")
 	}
-	return finish(0, writef(stdout, "%s\n", text))
+	if s.Name == "" {
+		return s.String()
+	}
+	return "spheroid=" + s.Name + " " + s.String()
+}
+
+// datumText names the datum. -expand replaces the spheroid name with a and fi
+// and keeps the datum name, so a code lookup still says which datum it is.
+// -pretty prints the datum, the spheroid, and each operation name on their own lines.
+func datumText(d crs.Datum, expand, pretty bool) string {
+	switch {
+	case pretty:
+		return prettyDatum(d, expand, true)
+	case expand:
+		line := expandedDatumLine(d)
+		if d.Name == "" {
+			return line
+		}
+		return "datum=" + d.Name + " " + line
+	}
+	if d.Name == "" {
+		return d.String()
+	}
+	return "datum=" + d.Name + " " + d.String()
 }
 
 func renderCRS(sys crs.CRS, expand, pretty bool) string {
@@ -304,9 +489,20 @@ func isTopLevelCRSField(field string) bool {
 }
 
 func expandedDatumLine(d crs.Datum) string {
-	fields := strings.Fields(d.Spheroid.String())
+	// One epsg token: the datum code. The ellipsoid code uses the same token
+	// and would be indistinguishable on this line. a and fi define the ellipsoid.
+	var fields []string
 	if d.EPSG != 0 {
-		fields = append([]string{"epsg=" + strconv.Itoa(d.EPSG)}, fields...)
+		fields = append(fields, "epsg="+strconv.Itoa(d.EPSG))
+	}
+	for _, field := range strings.Fields(d.Spheroid.String()) {
+		if strings.HasPrefix(field, "epsg=") {
+			continue
+		}
+		fields = append(fields, field)
+	}
+	if d.PrimeMeridian != 0 {
+		fields = append(fields, "pm="+strconv.FormatFloat(d.PrimeMeridian, 'f', -1, 64))
 	}
 	head := strings.Join(fields, " ")
 	ops := transformationText(d, false)
@@ -321,6 +517,9 @@ func prettyDatum(d crs.Datum, expand, operations bool) string {
 	fmt.Fprintf(&b, "datum=%s", d.Name)
 	if d.EPSG != 0 {
 		fmt.Fprintf(&b, "\n  epsg=%d", d.EPSG)
+	}
+	if d.PrimeMeridian != 0 {
+		fmt.Fprintf(&b, "\n  pm=%s", strconv.FormatFloat(d.PrimeMeridian, 'f', -1, 64))
 	}
 	fmt.Fprintf(&b, "\n  spheroid=%s", d.Spheroid.Name)
 	if expand {
@@ -356,7 +555,11 @@ func transformationText(d crs.Datum, pretty bool) string {
 	}
 	lines := make([]string, len(d.Transformations))
 	for i, t := range d.Transformations {
-		lines[i] = prettyTransformation(t, pretty)
+		if pretty {
+			lines[i] = prettyTransformation(t)
+			continue
+		}
+		lines[i] = t.String()
 	}
 	if pretty {
 		return strings.Join(lines, "\n\n")
@@ -364,12 +567,11 @@ func transformationText(d crs.Datum, pretty bool) string {
 	return strings.Join(lines, " ")
 }
 
-func prettyTransformation(t crs.Transformation, pretty bool) string {
+func prettyTransformation(t crs.Transformation) string {
 	op := ""
 	if t.Operation != nil {
 		op = fmt.Sprint(t.Operation)
 	}
-	op = strings.TrimPrefix(op, "operation=")
 	fields := strings.Fields(op)
 	name := ""
 	params := fields
@@ -381,56 +583,31 @@ func prettyTransformation(t crs.Transformation, pretty bool) string {
 	if t.Target != nil {
 		target = t.Target.Name
 	}
-	identity := identityTokens(t, pretty)
-	meta := []string{
-		"target=" + target,
-		"accuracy=" + strconv.FormatFloat(t.Accuracy, 'f', -1, 64),
-		"bbox=" + t.BoundingBox.String(),
+	var lines []string
+	if t.EPSG != 0 {
+		lines = append(lines, "epsg="+strconv.Itoa(t.EPSG))
 	}
-	if !pretty {
-		line := "operation=" + name
-		if len(identity) > 0 {
-			line += " " + strings.Join(identity, " ")
-		}
-		if len(params) > 0 {
-			line += " " + strings.Join(params, " ")
-		}
-		return line + " " + strings.Join(meta, " ")
+	if t.Name != "" {
+		lines = append(lines, "name="+t.Name)
 	}
+	lines = append(lines, params...)
+	if t.Ballpark {
+		lines = append(lines, "ballpark=true")
+	}
+	if t.Frame != "" {
+		lines = append(lines, "frame="+t.Frame)
+	}
+	lines = append(lines,
+		"target="+target,
+		"accuracy="+strconv.FormatFloat(t.Accuracy, 'f', -1, 64),
+		"bbox="+t.BoundingBox.String(),
+	)
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "operation=%s", name)
-	for _, param := range append(append(identity, params...), meta...) {
-		fmt.Fprintf(&b, "\n  %s", param)
+	for _, line := range lines {
+		fmt.Fprintf(&b, "\n  %s", line)
 	}
-	return b.String()
-}
-
-func identityTokens(t crs.Transformation, pretty bool) []string {
-	var tokens []string
-	if t.EPSG != 0 {
-		tokens = append(tokens, "epsg="+strconv.Itoa(t.EPSG))
-	}
-	if t.Name != "" {
-		value := t.Name
-		if !pretty {
-			value = quoteInfoToken(t.Name)
-		}
-		tokens = append(tokens, "name="+value)
-	}
-	return tokens
-}
-
-func quoteInfoToken(s string) string {
-	var b strings.Builder
-	b.WriteByte('"')
-	for i := 0; i < len(s); i++ {
-		if s[i] == '\\' || s[i] == '"' {
-			b.WriteByte('\\')
-		}
-		b.WriteByte(s[i])
-	}
-	b.WriteByte('"')
 	return b.String()
 }
 
@@ -486,7 +663,8 @@ func parseBBox(s string) (crs.BoundingBox, error) {
 	}, nil
 }
 
-// flagsFirst moves flag arguments in front of positionals so -bbox can follow a name.
+// flagsFirst moves flag arguments in front of positionals so flags may follow
+// the systems or a datum name.
 func flagsFirst(args []string) []string {
 	var flags, pos []string
 	for i := 0; i < len(args); i++ {
@@ -529,7 +707,7 @@ func load(s string) (crs.CRS, error) {
 	return crs.Load(s)
 }
 
-func stream(fn crs.TransformFunc, roundOut bool, decimals int, stdin io.Reader, stdout, stderr io.Writer) int {
+func stream(fn crs.AccuracyFunc, out output, stdin io.Reader, stdout, stderr io.Writer) int {
 	sc := bufio.NewScanner(stdin)
 	code := 0
 	lineNo := 0
@@ -540,9 +718,13 @@ func stream(fn crs.TransformFunc, roundOut bool, decimals int, stdin io.Reader, 
 			continue
 		}
 
+		var acc crs.Accuracy
 		a, b, c, err := parsePoint(line)
 		if err == nil {
-			a, b, c, err = fn(a, b, c)
+			a, b, c, acc, err = fn(a, b, c)
+		}
+		if err == nil && out.strict && acc.Ballpark {
+			err = crs.ErrBallpark
 		}
 		if err != nil {
 			if err := writef(stderr, "line %d: %v\n", lineNo, err); err != nil {
@@ -554,7 +736,11 @@ func stream(fn crs.TransformFunc, roundOut bool, decimals int, stdin io.Reader, 
 			code = 1
 			continue
 		}
-		if err := writef(stdout, "%s\n", formatPoint(a, b, c, roundOut, decimals)); err != nil {
+		text := formatPoint(a, b, c, out.round, out.decimals)
+		if out.accuracy {
+			text += " " + formatAccuracy(acc)
+		}
+		if err := writef(stdout, "%s\n", text); err != nil {
 			return 1
 		}
 	}
@@ -588,6 +774,9 @@ func parsePoint(line string) (float64, float64, float64, error) {
 		if err != nil {
 			return 0, 0, 0, fmt.Errorf("column %d: %w", i+1, err)
 		}
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return 0, 0, 0, fmt.Errorf("column %d: %q is not a finite number", i+1, field)
+		}
 		vals[i] = v
 	}
 	return vals[0], vals[1], vals[2], nil
@@ -601,6 +790,13 @@ func formatPoint(a, b, c float64, roundOut bool, decimals int) string {
 	return strconv.FormatFloat(a, 'f', prec, 64) + " " +
 		strconv.FormatFloat(b, 'f', prec, 64) + " " +
 		strconv.FormatFloat(c, 'f', prec, 64)
+}
+
+func formatAccuracy(acc crs.Accuracy) string {
+	if acc.Ballpark {
+		return "ballpark"
+	}
+	return strconv.FormatFloat(acc.Metres, 'f', -1, 64)
 }
 
 type repeatFlag []string

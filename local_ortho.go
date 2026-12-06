@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -14,7 +15,7 @@ type LocalOrthographic struct {
 }
 
 func (cs LocalOrthographic) String() string {
-	return build("local_orthographic").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"azimuth", cs.Azimuth,
@@ -22,6 +23,18 @@ func (cs LocalOrthographic) String() string {
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs LocalOrthographic) Type() string {
+	return "local_orthographic"
+}
+
+func (cs LocalOrthographic) MarshalJSON() ([]byte, error) {
+	type plain LocalOrthographic
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs LocalOrthographic) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {

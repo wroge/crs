@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -12,12 +13,24 @@ type HyperbolicCassiniSoldner struct {
 }
 
 func (cs HyperbolicCassiniSoldner) String() string {
-	return build("hyperbolic_cassini_soldner").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs HyperbolicCassiniSoldner) Type() string {
+	return "hyperbolic_cassini_soldner"
+}
+
+func (cs HyperbolicCassiniSoldner) MarshalJSON() ([]byte, error) {
+	type plain HyperbolicCassiniSoldner
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs HyperbolicCassiniSoldner) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {

@@ -1,6 +1,9 @@
 package crs
 
-import "math"
+import (
+	"encoding/json"
+	"math"
+)
 
 // AzimuthalEquidistant is EPSG method 1125.
 // On an ellipsoid the map is the geodesic distance and azimuth from the
@@ -13,12 +16,24 @@ type AzimuthalEquidistant struct {
 }
 
 func (cs AzimuthalEquidistant) String() string {
-	return build("azimuthal_equidistant").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs AzimuthalEquidistant) Type() string {
+	return "azimuthal_equidistant"
+}
+
+func (cs AzimuthalEquidistant) MarshalJSON() ([]byte, error) {
+	type plain AzimuthalEquidistant
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs AzimuthalEquidistant) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {

@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -12,12 +13,24 @@ type AmericanPolyconic struct {
 }
 
 func (cs AmericanPolyconic) String() string {
-	return build("american_polyconic").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs AmericanPolyconic) Type() string {
+	return "american_polyconic"
+}
+
+func (cs AmericanPolyconic) MarshalJSON() ([]byte, error) {
+	type plain AmericanPolyconic
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs AmericanPolyconic) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {

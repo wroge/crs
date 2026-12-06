@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -14,7 +15,7 @@ type AlbersEqualArea struct {
 }
 
 func (cs AlbersEqualArea) String() string {
-	return build("albers_equal_area").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"sp1", cs.Sp1,
@@ -22,6 +23,18 @@ func (cs AlbersEqualArea) String() string {
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs AlbersEqualArea) Type() string {
+	return "albers_equal_area"
+}
+
+func (cs AlbersEqualArea) MarshalJSON() ([]byte, error) {
+	type plain AlbersEqualArea
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (aea AlbersEqualArea) consts(s Spheroid) (n, c, rf float64) {

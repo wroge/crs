@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -13,13 +14,25 @@ type LambertConicNearConformal struct {
 }
 
 func (cs LambertConicNearConformal) String() string {
-	return build("lambert_conic_near_conformal").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"scale", cs.Scale,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs LambertConicNearConformal) Type() string {
+	return "lambert_conic_near_conformal"
+}
+
+func (cs LambertConicNearConformal) MarshalJSON() ([]byte, error) {
+	type plain LambertConicNearConformal
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 type lccaConsts struct {

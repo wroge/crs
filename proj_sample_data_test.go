@@ -9,7 +9,8 @@
 //
 //	american_polyconic  max 5.315e-05
 //	cassini_soldner  max 1.507e-05
-//	hotine_oblique_mercator_a  max 8.706e-09
+//	hotine_oblique_mercator_a  max 8.704e-09
+//	hotine_oblique_mercator_b  max 2.154e-06
 //	hyperbolic_cassini_soldner  max 2.022e-07
 //	laborde_oblique_mercator  max 2.374e-09
 //	new_zealand_map_grid  max 5.821e-09
@@ -69,6 +70,12 @@ func init() {
 		{name: "hotine_oblique_mercator_a/3078/normal", conv: "hotine_oblique_mercator_a", from: 4269, to: 3078, inA: -87.5185, inB: 45.9995, wantA: 382262.400625, wantB: 606414.914784, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "hotine_oblique_mercator_a/3376/edge5", conv: "hotine_oblique_mercator_a", from: 4742, to: 3376, inA: 109.825, inB: 1.191, wantA: 15494.0126403, wantB: 131696.845489, wantC: 0, tol: 0.01, deg: false, edge: true},
 		{name: "hotine_oblique_mercator_a/3376/edge95", conv: "hotine_oblique_mercator_a", from: 4742, to: 3376, inA: 119.095, inB: 7.329, wantA: 1041675.90986, wantB: 813848.217857, wantC: 0, tol: 0.01, deg: false, edge: true},
+		{name: "hotine_oblique_mercator_b/2057/normal", conv: "hotine_oblique_mercator_b", from: 4153, to: 2057, inA: 52.605, inB: 27.5, wantA: 658521.776158, wantB: 3042882.92057, wantC: 0, tol: 0.01, deg: false, edge: false},
+		{name: "hotine_oblique_mercator_b/2057/normal", conv: "hotine_oblique_mercator_b", from: 4153, to: 2057, inA: 52.5735, inB: 27.533, wantA: 655410.27145, wantB: 3046539.75772, wantC: 0, tol: 0.01, deg: false, edge: false},
+		{name: "hotine_oblique_mercator_b/29702/south", conv: "hotine_oblique_mercator_b", from: 4810, to: 29702, inA: 44.53277083, inB: -18.765, wantA: 445610.147338, wantB: 814880.547493, wantC: 0, tol: 0.01, deg: false, edge: false},
+		{name: "hotine_oblique_mercator_b/29702/south", conv: "hotine_oblique_mercator_b", from: 4810, to: 29702, inA: 43.42577083, inB: -16.7025, wantA: 328131.500816, wantB: 1042996.08494, wantC: 0, tol: 0.01, deg: false, edge: false},
+		{name: "hotine_oblique_mercator_b/29702/edge5", conv: "hotine_oblique_mercator_b", from: 4810, to: 29702, inA: 41.21177083, inB: -24.9525, wantA: 108046.767522, wantB: 127439.156032, wantC: 0, tol: 0.01, deg: false, edge: true},
+		{name: "hotine_oblique_mercator_b/29702/edge95", conv: "hotine_oblique_mercator_b", from: 4810, to: 29702, inA: 47.85377083, inB: -12.5775, wantA: 808197.700947, wantB: 1495707.60839, wantC: 0, tol: 0.01, deg: false, edge: true},
 		{name: "hyperbolic_cassini_soldner/3139/wrap", conv: "hyperbolic_cassini_soldner", from: 4748, to: 3139, inA: 179.325, inB: -16.585, wantA: 250838.576221, wantB: 297450.631387, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "hyperbolic_cassini_soldner/3139/wrap", conv: "hyperbolic_cassini_soldner", from: 4748, to: 3139, inA: 179.0535, inB: -16.4395, wantA: 221841.560961, wantB: 313530.312116, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "hyperbolic_cassini_soldner/3139/edge5", conv: "hyperbolic_cassini_soldner", from: 4748, to: 3139, inA: 178.5105, inB: -17.0215, wantA: 164115.343013, wantB: 248966.002784, wantC: 0, tol: 0.01, deg: false, edge: true},
@@ -83,14 +90,16 @@ func init() {
 		{name: "laborde_oblique_mercator/8441/edge95", conv: "laborde_oblique_mercator", from: 4297, to: 8441, inA: 50.191, inB: -12.5775, wantA: 808198.318113, wantB: 1495706.75585, wantC: 0, tol: 0.01, deg: false, edge: true},
 		{name: "lambert_azimuthal_equal_area/10596/normal", conv: "lambert_azimuthal_equal_area", from: 4326, to: 10596, inA: 4.605, inB: 56.455, wantA: -940636.450094, wantB: 266368.242173, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_azimuthal_equal_area/10596/normal", conv: "lambert_azimuthal_equal_area", from: 4326, to: 10596, inA: -9.5325, inB: 64.6195, wantA: -1367389.22501, wantB: 1373689.0486, wantC: 0, tol: 0.01, deg: false, edge: false},
-		{name: "lambert_azimuthal_equal_area/10592/south", conv: "lambert_azimuthal_equal_area", from: 4326, to: 10592, inA: 23.81, inB: -2.545, wantA: 424542.643234, wantB: -832945.096197, wantC: 0, tol: 0.01, deg: false, edge: false},
-		{name: "lambert_azimuthal_equal_area/10592/south", conv: "lambert_azimuthal_equal_area", from: 4326, to: 10592, inA: 7.163, inB: 9.8585, wantA: -1406241.24218, wantB: 554180.471266, wantC: 0, tol: 0.01, deg: false, edge: false},
+		{name: "lambert_azimuthal_equal_area/6932/south", conv: "lambert_azimuthal_equal_area", from: 4326, to: 6932, inA: 0, inB: -45, wantA: 0, wantB: 4889334.80295, wantC: 0, tol: 0.01, deg: false, edge: false},
+		{name: "lambert_azimuthal_equal_area/6932/south", conv: "lambert_azimuthal_equal_area", from: 4326, to: 6932, inA: -54, inB: -31.5, wantA: -5045917.14308, wantB: 3666073.39724, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_azimuthal_equal_area/10594/wrap", conv: "lambert_azimuthal_equal_area", from: 4326, to: 10594, inA: 111.51, inB: 36.435, wantA: 1030804.70119, wantB: -879870.347372, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_azimuthal_equal_area/10594/wrap", conv: "lambert_azimuthal_equal_area", from: 4326, to: 10594, inA: 87.492, inB: 50.6055, wantA: -881958.372857, wantB: 692764.390645, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_azimuthal_equal_area_spherical/3408/normal", conv: "lambert_azimuthal_equal_area_spherical", from: 10346, to: 3408, inA: 0, inB: 45, wantA: 0, wantB: -4876326.79884, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_azimuthal_equal_area_spherical/3408/normal", conv: "lambert_azimuthal_equal_area_spherical", from: 10346, to: 3408, inA: -54, inB: 58.5, wantA: -2798242.53357, wantB: -2033042.20431, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_azimuthal_equal_area_spherical/3409/south", conv: "lambert_azimuthal_equal_area_spherical", from: 10346, to: 3409, inA: 0, inB: -45, wantA: 0, wantB: 4876326.79884, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_azimuthal_equal_area_spherical/3409/south", conv: "lambert_azimuthal_equal_area_spherical", from: 10346, to: 3409, inA: -54, inB: -31.5, wantA: -5037129.65935, wantB: 3659688.9166, wantC: 0, tol: 0.01, deg: false, edge: false},
+		{name: "lambert_azimuthal_equal_area_spherical/9311/wrap", conv: "lambert_azimuthal_equal_area_spherical", from: 4267, to: 9311, inA: -129.02, inB: 45.135, wantA: -2215235.90485, wantB: 420644.426944, wantC: 0, tol: 0.01, deg: false, edge: false},
+		{name: "lambert_azimuthal_equal_area_spherical/9311/wrap", conv: "lambert_azimuthal_equal_area_spherical", from: 4267, to: 9311, inA: -148.019, inB: 54.0075, wantA: -2893820.70566, wantB: 1948548.28524, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_conformal_conic/2062/normal", conv: "lambert_conformal_conic", from: 4903, to: 2062, inA: 0.697375, inB: 39.885, wantA: 659582.248992, wantB: 587479.498984, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_conformal_conic/2062/normal", conv: "lambert_conformal_conic", from: 4903, to: 2062, inA: -1.216625, inB: 41.0655, wantA: 497843.403218, wantB: 718880.830426, wantC: 0, tol: 0.01, deg: false, edge: false},
 		{name: "lambert_conformal_conic/3337/south", conv: "lambert_conformal_conic", from: 4699, to: 3337, inA: 57.55, inB: -20.255, wantA: 1002943.43711, wantB: 993365.492772, wantC: 0, tol: 0.01, deg: false, edge: false},
@@ -156,7 +165,7 @@ func init() {
 		{name: "transverse_mercator/32700/zone1", conv: "transverse_mercator", from: 4326, to: 32700, inA: -179, inB: -20, wantA: 1290756.77016, wantB: 7787269.28485, wantC: 0, tol: 0.01, deg: false, edge: false},
 	}
 	projUncompared = map[string]string{
-		"bonne_south_orientated":              "PROJ 9.8 Unsupported conversion method: Bonne (South Orientated)",
+		"bonne":                               "PROJ 9.8 Unsupported conversion method: Bonne (South Orientated)",
 		"lambert_conformal_conic_2sp_belgium": "Guidance Note 7-2 §3.1.1.4; PROJ 9.8 omits the 29.2985 arcsecond term of EPSG:9803",
 		"lambert_conic_near_conformal":        "PROJ 9.8 Unsupported conversion method: Lambert Conic Near-Conformal",
 		"polar_stereographic_c":               "PROJ 9.8 Unsupported conversion method: Polar Stereographic (variant C)",

@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -18,7 +19,7 @@ type SwissObliqueMercator struct {
 }
 
 func (cs SwissObliqueMercator) String() string {
-	return build("swiss_oblique_mercator").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"scale", cs.Scale,
@@ -27,6 +28,18 @@ func (cs SwissObliqueMercator) String() string {
 		"alpha", cs.Alpha,
 		"gamma", cs.Gamma,
 	).String()
+}
+
+func (cs SwissObliqueMercator) Type() string {
+	return "swiss_oblique_mercator"
+}
+
+func (cs SwissObliqueMercator) MarshalJSON() ([]byte, error) {
+	type plain SwissObliqueMercator
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 type somercConsts struct {

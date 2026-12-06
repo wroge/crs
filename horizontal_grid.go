@@ -8,7 +8,18 @@ import (
 type HorizontalGrid string
 
 func (hg HorizontalGrid) String() string {
-	return fmt.Sprintf("operation=horizontal_grid grid=%s", string(hg))
+	return fmt.Sprintf("%s grid=%s", hg.Type(), string(hg))
+}
+
+func (hg HorizontalGrid) Type() string {
+	return "horizontal_grid"
+}
+
+func (hg HorizontalGrid) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		Grid string `json:"grid"`
+	}{hg.Type(), string(hg)})
 }
 
 func (hg HorizontalGrid) FromTarget(source Spheroid, target Spheroid, lon0 float64, lat0 float64, h0 float64) (float64, float64, float64, error) {
@@ -57,21 +68,21 @@ type Inverse struct {
 }
 
 func (i Inverse) String() string {
-	return fmt.Sprintf("%s inverse", i.Operation)
+	return fmt.Sprintf("%s %s", i.Operation, i.Type())
 }
 
-// MarshalJSON names this wrapper and encodes the inner operation through json.Marshaler when it has one.
+func (i Inverse) Type() string {
+	return "inverse"
+}
+
+// MarshalJSON names this wrapper. The inner operation encodes itself.
 func (i Inverse) MarshalJSON() ([]byte, error) {
-	var operation any
-	if i.Operation != nil {
-		operation = jsonType{i.Operation}
-	}
 	return json.Marshal(struct {
-		Type      string `json:"type"`
-		Operation any    `json:"operation"`
+		Type      string    `json:"type"`
+		Operation Operation `json:"operation"`
 	}{
-		Type:      "inverse",
-		Operation: operation,
+		Type:      i.Type(),
+		Operation: i.Operation,
 	})
 }
 

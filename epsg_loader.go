@@ -192,13 +192,19 @@ func buildConversion(name string, fields map[string]string) (Conversion, error) 
 			Lonf: p.float("lonf"), Latf: p.float("latf"), Alpha: p.float("alpha"), Scale: p.float("scale"),
 			Eastf: p.float("eastf"), Northf: p.float("northf"),
 		}, nil
-	case "krovak_modified", "krovak_modified_north_orientated": // alias: always east,north
+	case "krovak_modified":
 		return KrovakModified{
 			Lonf: p.float("lonf"), Latf: p.float("latf"), Alpha: p.float("alpha"), Scale: p.float("scale"),
 			Eastf: p.float("eastf"), Northf: p.float("northf"),
 		}, nil
 	case "hotine_oblique_mercator_a":
 		return HotineObliqueMercatorA{
+			Lonf: p.float("lonf"), Latf: p.float("latf"),
+			Alpha: p.float("azimuth", "alpha"), Gamma: p.float("gamma"),
+			Scale: p.float("scale"), Eastf: p.float("eastf"), Northf: p.float("northf"),
+		}, nil
+	case "hotine_oblique_mercator_b":
+		return HotineObliqueMercatorB{
 			Lonf: p.float("lonf"), Latf: p.float("latf"),
 			Alpha: p.float("azimuth", "alpha"), Gamma: p.float("gamma"),
 			Scale: p.float("scale"), Eastf: p.float("eastf"), Northf: p.float("northf"),
@@ -269,8 +275,8 @@ func buildConversion(name string, fields map[string]string) (Conversion, error) 
 			Lonf: p.float("lonf"), Latf: p.float("latf"),
 			Eastf: p.float("eastf"), Northf: p.float("northf"),
 		}, nil
-	case "bonne_south_orientated":
-		return BonneSouthOrientated{
+	case "bonne":
+		return Bonne{
 			Lonf: p.float("lonf"), Latf: p.float("latf"),
 			Eastf: p.float("eastf"), Northf: p.float("northf"),
 		}, nil

@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -14,7 +15,7 @@ type LambertConformalConic2SP struct {
 }
 
 func (cs LambertConformalConic2SP) String() string {
-	return build("lambert_conformal_conic_2sp").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"sp1", cs.Sp1,
@@ -22,6 +23,18 @@ func (cs LambertConformalConic2SP) String() string {
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs LambertConformalConic2SP) Type() string {
+	return "lambert_conformal_conic_2sp"
+}
+
+func (cs LambertConformalConic2SP) MarshalJSON() ([]byte, error) {
+	type plain LambertConformalConic2SP
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (lcc LambertConformalConic2SP) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {

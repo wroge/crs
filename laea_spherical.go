@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -12,7 +13,7 @@ type LambertAzimuthalEqualAreaSpherical struct {
 }
 
 func (cs LambertAzimuthalEqualAreaSpherical) String() string {
-	return build("lambert_azimuthal_equal_area_spherical").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
@@ -20,8 +21,26 @@ func (cs LambertAzimuthalEqualAreaSpherical) String() string {
 	).String()
 }
 
+func (cs LambertAzimuthalEqualAreaSpherical) Type() string {
+	return "lambert_azimuthal_equal_area_spherical"
+}
+
+func (cs LambertAzimuthalEqualAreaSpherical) MarshalJSON() ([]byte, error) {
+	type plain LambertAzimuthalEqualAreaSpherical
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
+}
+
+// authalicRadius is the authalic sphere radius RA. GN7-2 §3.3.2.1 asks for it when the
+// CRS uses an ellipsoid; for a sphere it equals a.
+func authalicRadius(s Spheroid) float64 {
+	return s.A * math.Sqrt(authalicQ(1, s.E(), s.E2())/2)
+}
+
 func (cs LambertAzimuthalEqualAreaSpherical) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {
-	r := s.A
+	r := authalicRadius(s)
 	phi0 := radian(cs.Latf)
 	lam0 := radian(cs.Lonf)
 	phi := radian(lat)
@@ -43,7 +62,7 @@ func (cs LambertAzimuthalEqualAreaSpherical) FromGeographic(s Spheroid, lon, lat
 }
 
 func (cs LambertAzimuthalEqualAreaSpherical) ToGeographic(s Spheroid, east, north, h float64) (float64, float64, float64) {
-	r := s.A
+	r := authalicRadius(s)
 	phi0 := radian(cs.Latf)
 	lam0 := radian(cs.Lonf)
 	x := (east - cs.Eastf) / r

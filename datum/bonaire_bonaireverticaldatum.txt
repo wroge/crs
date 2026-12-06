@@ -1,2 +1,2 @@
 spheroid=international1924 epsg=1396
-accuracy=0.25 bbox=-68.47,11.97,-68.14,12.36 name="Bonaire 2004 to Bonaire height (1)" target=bonaire operation=vertical_grid grid=nl_nsgi_bongeo2004.tif
+accuracy=0.25 bbox=-68.47,11.97,-68.14,12.36 name="Bonaire 2004 to Bonaire height (1)" target=bonaire frame=bonaire2004 operation=vertical_grid grid=nl_nsgi_bongeo2004.tif

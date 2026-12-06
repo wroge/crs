@@ -7,9 +7,12 @@ import (
 
 type Spheroid struct {
 	Name string  `json:"name"`
-	EPSG int     `json:"epsg,omitempty"`
 	A    float64 `json:"a"`
 	Fi   float64 `json:"fi"`
+	// EPSG is the ellipsoid code, for example 7030 for WGS 84.
+	// It is the epsg token in the spheroid file, after a and fi.
+	// Zero means the record has no code.
+	EPSG int `json:"epsg,omitempty"`
 }
 
 func (s Spheroid) String() string {
@@ -102,15 +105,24 @@ func (s Spheroid) GeographicToGeocentric(lon, lat, h float64) (x, y, z float64) 
 	return x, y, z
 }
 
+// GeocentricToGeographic uses Bowring's formula with two iterations. One
+// iteration is exact on the ellipsoid but drifts by decimetres at satellite
+// heights; the second brings that below a micrometre.
 func (s Spheroid) GeocentricToGeographic(x, y, z float64) (lon, lat, h float64) {
-	sd := math.Sqrt(x*x + y*y)
-	T := math.Atan(z * s.A / (sd * s.B()))
-	B := math.Atan((z + s.E2()*(s.A2())/s.B()*
-		intPow(math.Sin(T), 3)) / (sd - s.E2()*s.A*intPow(math.Cos(T), 3)))
-	n := s.A / math.Sqrt(1-s.E2()*intPow(math.Sin(B), 2))
-	h = sd/math.Cos(B) - n
+	a, b, e2 := s.A, s.B(), s.E2()
+	ep2b := e2 * s.A2() / b
+	sd := math.Hypot(x, y)
+
+	var sinB, cosB float64
+	sinT, cosT := math.Sincos(math.Atan2(z*a, sd*b))
+	for range 2 {
+		sinB, cosB = math.Sincos(math.Atan2(z+ep2b*sinT*sinT*sinT, sd-e2*a*cosT*cosT*cosT))
+		sinT, cosT = math.Sincos(math.Atan2(b*sinB, a*cosB))
+	}
+
+	h = sd*cosB + z*sinB - a*math.Sqrt(1-e2*sinB*sinB)
 	lon = degree(math.Atan2(y, x))
-	lat = degree(B)
+	lat = degree(math.Atan2(sinB, cosB))
 
 	return lon, lat, h
 }

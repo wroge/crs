@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -13,13 +14,25 @@ type EquidistantCylindrical struct {
 }
 
 func (cs EquidistantCylindrical) String() string {
-	return build("equidistant_cylindrical").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"sp1", cs.Sp1,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs EquidistantCylindrical) Type() string {
+	return "equidistant_cylindrical"
+}
+
+func (cs EquidistantCylindrical) MarshalJSON() ([]byte, error) {
+	type plain EquidistantCylindrical
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs EquidistantCylindrical) rc(s Spheroid) float64 {

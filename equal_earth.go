@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -13,11 +14,23 @@ type EqualEarth struct {
 }
 
 func (cs EqualEarth) String() string {
-	return build("equal_earth").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs EqualEarth) Type() string {
+	return "equal_earth"
+}
+
+func (cs EqualEarth) MarshalJSON() ([]byte, error) {
+	type plain EqualEarth
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 var equalEarthA = [...]float64{1.340264, -0.081106, 0.000893, 0.003796}

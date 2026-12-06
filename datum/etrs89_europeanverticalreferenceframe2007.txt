@@ -1,1 +1,2 @@
 spheroid=grs1980 epsg=6258
+accuracy=999 bbox=-180,-90,180,90 ballpark=true target=etrs89 operation=identity

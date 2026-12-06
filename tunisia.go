@@ -1,5 +1,7 @@
 package crs
 
+import "encoding/json"
+
 type TunisiaMiningGrid struct {
 	Lonf   float64 `json:"lonf"`
 	Latf   float64 `json:"latf"`
@@ -8,12 +10,24 @@ type TunisiaMiningGrid struct {
 }
 
 func (cs TunisiaMiningGrid) String() string {
-	return build("tunisia_mining_grid").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs TunisiaMiningGrid) Type() string {
+	return "tunisia_mining_grid"
+}
+
+func (cs TunisiaMiningGrid) MarshalJSON() ([]byte, error) {
+	type plain TunisiaMiningGrid
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 const tunisiaLonPerKm = 0.012185 // grads per kilometre easting

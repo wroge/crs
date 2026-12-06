@@ -3,8 +3,9 @@
 package crs
 
 import (
-	"encoding/json"
 	"fmt"
+	"strconv"
+	"strings"
 )
 
 type TransformFunc func(float64, float64, float64) (float64, float64, float64, error)
@@ -42,26 +43,6 @@ func (crs CRS) String() string {
 	).String()
 }
 
-// MarshalJSON encodes the system. The conversion keeps its concrete type name.
-// Datum transformations encode through Transformation.MarshalJSON, so a target datum is only its name.
-func (crs CRS) MarshalJSON() ([]byte, error) {
-	var conversion any
-	if crs.Conversion != nil {
-		conversion = jsonType{crs.Conversion}
-	}
-	return json.Marshal(struct {
-		Conversion  any         `json:"conversion"`
-		Datum       Datum       `json:"datum"`
-		BoundingBox BoundingBox `json:"bbox"`
-		Unit        Unit        `json:"unit"`
-	}{
-		Conversion:  conversion,
-		Datum:       crs.Datum,
-		BoundingBox: crs.BoundingBox,
-		Unit:        crs.Unit,
-	})
-}
-
 // WithUnit returns a copy of crs that expects/returns coordinates in u.
 // Projection parameters and internal maths stay in metres/degrees.
 func (crs CRS) WithUnit(u Unit) CRS {
@@ -71,6 +52,16 @@ func (crs CRS) WithUnit(u Unit) CRS {
 }
 
 func (crs CRS) TransformTo(to CRS) (TransformFunc, error) {
+	fn, err := crs.TransformToWithAccuracy(to)
+	if err != nil {
+		return nil, err
+	}
+
+	return fn.Func(), nil
+}
+
+// TransformToWithAccuracy is TransformTo that also reports the accuracy of each point.
+func (crs CRS) TransformToWithAccuracy(to CRS) (AccuracyFunc, error) {
 	var err error
 
 	crs, err = crs.Restrict(to.BoundingBox)
@@ -96,7 +87,9 @@ func (crs CRS) TransformTo(to CRS) (TransformFunc, error) {
 	_, fromGeocentric := crs.Conversion.(Geocentric)
 	_, toGeocentric := to.Conversion.(Geocentric)
 
-	return func(a, b, c float64) (float64, float64, float64, error) {
+	return func(a, b, c float64) (float64, float64, float64, Accuracy, error) {
+		var acc Accuracy
+
 		a, b, c = fromUnit.toInternal(a, b, c, fromGeocentric)
 		lon, lat, h := crs.Conversion.ToGeographic(crs.Datum.Spheroid, a, b, c)
 
@@ -110,25 +103,25 @@ func (crs CRS) TransformTo(to CRS) (TransformFunc, error) {
 		inTo := to.BoundingBox.Contains(glon, lat)
 		if crs.Datum.Name == to.Datum.Name {
 			if !inFrom && !inTo {
-				return 0, 0, 0, fmt.Errorf("out of bounds: [%f,%f]", lon, lat)
+				return 0, 0, 0, acc, OutOfBoundsError{Err: fmt.Errorf("[%f,%f]", lon, lat)}
 			}
 		} else if !inFrom || !inTo {
-			return 0, 0, 0, fmt.Errorf("out of bounds: [%f,%f]", lon, lat)
+			return 0, 0, 0, acc, OutOfBoundsError{Err: fmt.Errorf("[%f,%f]", lon, lat)}
 		}
 
 		if crs.Datum.Name != to.Datum.Name {
 			var err error
 
-			lon, lat, h, err = crs.Datum.TransformTo(to.Datum, lon, lat, h)
+			lon, lat, h, acc, err = crs.Datum.transformTo(to.Datum, lon, lat, h)
 			if err != nil {
-				return 0, 0, 0, err
+				return 0, 0, 0, acc, err
 			}
 		}
 
 		a1, b1, c1 := to.Conversion.FromGeographic(to.Datum.Spheroid, lon, lat, h)
 		a1, b1, c1 = toUnit.fromInternal(a1, b1, c1, toGeocentric)
 
-		return a1, b1, c1, nil
+		return a1, b1, c1, acc, nil
 	}, nil
 }
 
@@ -167,6 +160,15 @@ func Load[D Definition](def D, bbox ...BoundingBox) (CRS, error) {
 
 		return out.Restrict(bbox...)
 	case string:
+		if code, ok := epsgCode(c); ok {
+			out, err := loadEPSG(code)
+			if err != nil {
+				return CRS{}, err
+			}
+
+			return out.Restrict(bbox...)
+		}
+
 		out, err := parseCRS(c)
 		if err != nil {
 			return CRS{}, err
@@ -178,6 +180,22 @@ func Load[D Definition](def D, bbox ...BoundingBox) (CRS, error) {
 	}
 
 	return CRS{}, fmt.Errorf("invalid crs")
+}
+
+// epsgCode accepts "EPSG:4326" in any case. A bare number stays a definition
+// string; callers pass an int for that.
+func epsgCode(s string) (int, bool) {
+	prefix, num, ok := strings.Cut(strings.TrimSpace(s), ":")
+	if !ok || !strings.EqualFold(prefix, "epsg") {
+		return 0, false
+	}
+
+	code, err := strconv.Atoi(num)
+	if err != nil {
+		return 0, false
+	}
+
+	return code, true
 }
 
 func Transform[F, T Definition](from F, to T) (TransformFunc, error) {

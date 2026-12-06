@@ -1,18 +1,21 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
-type BonneSouthOrientated struct {
+// Bonne is EPSG method 9827. EPSG's South Orientated variant (9828) differs
+// only in its axes and is exported as this method with a negated false origin.
+type Bonne struct {
 	Lonf   float64 `json:"lonf"`
 	Latf   float64 `json:"latf"`
 	Eastf  float64 `json:"eastf"`
 	Northf float64 `json:"northf"`
 }
 
-func (cs BonneSouthOrientated) String() string {
-	return build("bonne_south_orientated").addAll(
+func (cs Bonne) String() string {
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
@@ -20,14 +23,26 @@ func (cs BonneSouthOrientated) String() string {
 	).String()
 }
 
-func (cs BonneSouthOrientated) am1(s Spheroid) float64 {
+func (cs Bonne) Type() string {
+	return "bonne"
+}
+
+func (cs Bonne) MarshalJSON() ([]byte, error) {
+	type plain Bonne
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
+}
+
+func (cs Bonne) am1(s Spheroid) float64 {
 	phi1 := radian(cs.Latf)
 	sin1 := math.Sin(phi1)
 	cos1 := math.Cos(phi1)
 	return cos1 / (math.Sqrt(1-s.E2()*sin1*sin1) * sin1)
 }
 
-func (cs BonneSouthOrientated) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {
+func (cs Bonne) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {
 	phi1 := radian(cs.Latf)
 	phi := radian(lat)
 	lam := deltaLon(lon, cs.Lonf)
@@ -45,13 +60,13 @@ func (cs BonneSouthOrientated) FromGeographic(s Spheroid, lon, lat, h float64) (
 		y = am1 - rh*math.Cos(e)
 	}
 
-	return cs.Eastf - s.A*x, cs.Northf - s.A*y, h
+	return cs.Eastf + s.A*x, cs.Northf + s.A*y, h
 }
 
-func (cs BonneSouthOrientated) ToGeographic(s Spheroid, east, north, h float64) (float64, float64, float64) {
+func (cs Bonne) ToGeographic(s Spheroid, east, north, h float64) (float64, float64, float64) {
 	am1 := cs.am1(s)
-	x := (cs.Eastf - east) / s.A
-	y := am1 - (cs.Northf-north)/s.A
+	x := (east - cs.Eastf) / s.A
+	y := am1 - (north-cs.Northf)/s.A
 	phi1 := radian(cs.Latf)
 	rh := math.Copysign(math.Hypot(x, y), phi1)
 	m1 := meridianDistance(s, phi1) / s.A

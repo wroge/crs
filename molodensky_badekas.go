@@ -1,5 +1,10 @@
 package crs
 
+import "encoding/json"
+
+// MolodenskyBadekas holds its rotations in the Position Vector convention.
+// String and MarshalJSON print them under the Coordinate Frame name
+// molodensky_badekas, so the sign is flipped there.
 type MolodenskyBadekas struct {
 	Tx float64 `json:"tx"`
 	Ty float64 `json:"ty"`
@@ -14,18 +19,32 @@ type MolodenskyBadekas struct {
 }
 
 func (m MolodenskyBadekas) String() string {
-	return build("molodensky_badekas").addAll(
+	return build(m.Type()).addAll(
 		"tx", m.Tx,
 		"ty", m.Ty,
 		"tz", m.Tz,
-		"rx", m.Rx,
-		"ry", m.Ry,
-		"rz", m.Rz,
+		"rx", -m.Rx,
+		"ry", -m.Ry,
+		"rz", -m.Rz,
 		"ds", m.Ds,
 		"px", m.Px,
 		"py", m.Py,
 		"pz", m.Pz,
 	).String()
+}
+
+func (m MolodenskyBadekas) Type() string {
+	return "molodensky_badekas"
+}
+
+// MarshalJSON restores the published Coordinate Frame rotation signs.
+func (m MolodenskyBadekas) MarshalJSON() ([]byte, error) {
+	type plain MolodenskyBadekas
+	m.Rx, m.Ry, m.Rz = -m.Rx, -m.Ry, -m.Rz
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{m.Type(), plain(m)})
 }
 
 func (m MolodenskyBadekas) ToTarget(source, target Spheroid, lon, lat, h float64) (float64, float64, float64, error) {
@@ -50,6 +69,6 @@ func calcMolodenskyBadekas(x, y, z, tx, ty, tz, rx, ry, rz, ds, px, py, pz float
 }
 
 func calcMolodenskyBadekasInverse(x1, y1, z1, tx, ty, tz, rx, ry, rz, ds, px, py, pz float64) (x, y, z float64) {
-	x, y, z = calcHelmert(x1-tx-px, y1-ty-py, z1-tz-pz, 0, 0, 0, -rx, -ry, -rz, -ds)
+	x, y, z = calcHelmertInverse(x1-px, y1-py, z1-pz, tx, ty, tz, rx, ry, rz, ds)
 	return x + px, y + py, z + pz
 }

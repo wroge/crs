@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -12,12 +13,24 @@ type ModifiedAzimuthalEquidistant struct {
 }
 
 func (cs ModifiedAzimuthalEquidistant) String() string {
-	return build("modified_azimuthal_equidistant").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs ModifiedAzimuthalEquidistant) Type() string {
+	return "modified_azimuthal_equidistant"
+}
+
+func (cs ModifiedAzimuthalEquidistant) MarshalJSON() ([]byte, error) {
+	type plain ModifiedAzimuthalEquidistant
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs ModifiedAzimuthalEquidistant) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {
@@ -92,12 +105,24 @@ type GuamProjection struct {
 }
 
 func (cs GuamProjection) String() string {
-	return build("guam_projection").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs GuamProjection) Type() string {
+	return "guam_projection"
+}
+
+func (cs GuamProjection) MarshalJSON() ([]byte, error) {
+	type plain GuamProjection
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs GuamProjection) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {

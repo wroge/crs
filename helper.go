@@ -42,10 +42,24 @@ func intPow(val float64, times int) float64 {
 	return result
 }
 
-func round(val float64, dec int) float64 {
-	factor := math.Pow(10, float64(dec))
+// MaxDecimals is the most decimal places Round honours. A float64 carries at
+// most 17 significant digits, so further places cannot change a value.
+const MaxDecimals = 17
 
-	r := math.Round(val*factor) / factor
+func round(val float64, dec int) float64 {
+	dec = min(dec, MaxDecimals)
+
+	factor := math.Pow(10, float64(dec))
+	if factor == 0 {
+		return 0
+	}
+
+	scaled := val * factor
+	if math.IsInf(scaled, 0) {
+		return val
+	}
+
+	r := math.Round(scaled) / factor
 
 	if r == -0 {
 		return 0

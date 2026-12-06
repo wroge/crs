@@ -1,1 +1,2 @@
 spheroid=airy1830 epsg=6277
+accuracy=999 bbox=-180,-90,180,90 ballpark=true target=osgb36 operation=identity

@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -12,12 +13,24 @@ type CassiniSoldner struct {
 }
 
 func (cs CassiniSoldner) String() string {
-	return build("cassini_soldner").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs CassiniSoldner) Type() string {
+	return "cassini_soldner"
+}
+
+func (cs CassiniSoldner) MarshalJSON() ([]byte, error) {
+	type plain CassiniSoldner
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func meridianDistance(s Spheroid, phi float64) float64 {

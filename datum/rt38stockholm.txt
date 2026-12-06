@@ -1,2 +1,2 @@
 spheroid=bessel1841 epsg=6814
-accuracy=0 bbox=-180,-90,180,90 name="Transformation from RT38 (Stockholm) to RT38 (Stockholm) altered to use prime meridian of WGS 84" operation=longitude_rotation lon=18.0582777777778
+accuracy=999 bbox=-180,-90,180,90 ballpark=true name="Transformation from RT38 (Stockholm) to RT38 (Stockholm) altered to use prime meridian of WGS 84" operation=longitude_rotation lon=18.0582777777778

@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -15,13 +16,25 @@ type MercatorA struct {
 }
 
 func (cs MercatorA) String() string {
-	return build("mercator_a").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"scale", cs.Scale,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs MercatorA) Type() string {
+	return "mercator_a"
+}
+
+func (cs MercatorA) MarshalJSON() ([]byte, error) {
+	type plain MercatorA
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs MercatorA) k0() float64 {
@@ -49,12 +62,24 @@ type MercatorB struct {
 }
 
 func (cs MercatorB) String() string {
-	return build("mercator_b").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"sp1", cs.Sp1,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs MercatorB) Type() string {
+	return "mercator_b"
+}
+
+func (cs MercatorB) MarshalJSON() ([]byte, error) {
+	type plain MercatorB
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs MercatorB) k0(s Spheroid) float64 {

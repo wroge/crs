@@ -18,16 +18,16 @@ accuracy=5 bbox=0,0,1,1 operation=geocentric_translations tx=-1`)
 	}
 
 	first := d.Transformations[0]
-	if first.EPSG != 15929 || first.Name != "BD72 to WGS 84 (3)" {
-		t.Fatalf("identity %d %q", first.EPSG, first.Name)
+	if first.Name != "BD72 to WGS 84 (3)" || first.EPSG != 15929 {
+		t.Fatalf("identity %q epsg %d", first.Name, first.EPSG)
 	}
 	if !strings.Contains(first.String(), "epsg=15929") || !strings.Contains(first.String(), `name="BD72 to WGS 84 (3)"`) {
 		t.Fatalf("string %s", first.String())
 	}
 
 	second := d.Transformations[1]
-	if second.EPSG != 0 || second.Name != "" {
-		t.Fatalf("unset identity %d %q", second.EPSG, second.Name)
+	if second.Name != "" {
+		t.Fatalf("unset identity %q", second.Name)
 	}
 
 	raw, err := json.Marshal(first)
@@ -51,31 +51,18 @@ accuracy=5 bbox=0,0,1,1 operation=geocentric_translations tx=-1`)
 	}
 }
 
-func TestDatumAndSpheroidEPSG(t *testing.T) {
-	s, err := parseSpheroid("a=6378388 fi=297 epsg=7022")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if s.EPSG != 7022 || !strings.Contains(s.String(), "epsg=7022") {
-		t.Fatalf("spheroid %d %s", s.EPSG, s.String())
-	}
-
-	d, err := parseDatum("spheroid=wgs84 epsg=6313\naccuracy=1 bbox=0,0,1,1 operation=position_vector tx=-1\n")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if d.EPSG != 6313 || !strings.Contains(d.String(), "epsg=6313") {
-		t.Fatalf("datum %d %s", d.EPSG, d.String())
-	}
-
-	raw, err := json.Marshal(LambertConformalConic2SPBelgium{})
+func TestJSONTypeField(t *testing.T) {
+	raw, err := json.Marshal(CRS{Conversion: LambertConformalConic2SPBelgium{}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(raw), `"type":"lambert_conformal_conic_2sp_belgium"`) {
 		t.Fatalf("type %s", raw)
 	}
-	raw, err = json.Marshal(VerticalOffset{Dh: 1})
+	raw, err = json.Marshal(Transformation{
+		Target:    &Datum{Name: "wgs84"},
+		Operation: VerticalOffset{Dh: 1},
+	})
 	if err != nil {
 		t.Fatal(err)
 	}

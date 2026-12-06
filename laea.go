@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -12,7 +13,7 @@ type LambertAzimuthalEqualArea struct {
 }
 
 func (cs LambertAzimuthalEqualArea) String() string {
-	return build("lambert_azimuthal_equal_area").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
@@ -20,10 +21,40 @@ func (cs LambertAzimuthalEqualArea) String() string {
 	).String()
 }
 
+func (cs LambertAzimuthalEqualArea) Type() string {
+	return "lambert_azimuthal_equal_area"
+}
+
+func (cs LambertAzimuthalEqualArea) MarshalJSON() ([]byte, error) {
+	type plain LambertAzimuthalEqualArea
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
+}
+
+// polar reports the polar aspect. The oblique formulas divide by cos ß0 and
+// are indeterminate there.
+func (laea LambertAzimuthalEqualArea) polar() bool {
+	return math.Abs(math.Abs(laea.Latf)-90) < 1e-10
+}
+
 func (laea LambertAzimuthalEqualArea) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {
 	phi0 := radian(laea.Latf)
 	lambda0 := radian(laea.Lonf)
 	e, e2 := s.E(), s.E2()
+
+	if laea.polar() {
+		q := authalicQ(math.Sin(radian(lat)), e, e2)
+		qp := authalicQ(1, e, e2)
+		sinL, cosL := math.Sincos(radian(lon) - lambda0)
+		if laea.Latf > 0 {
+			rho := s.A * math.Sqrt(math.Max(qp-q, 0))
+			return laea.Eastf + rho*sinL, laea.Northf - rho*cosL, h
+		}
+		rho := s.A * math.Sqrt(math.Max(qp+q, 0))
+		return laea.Eastf + rho*sinL, laea.Northf + rho*cosL, h
+	}
 
 	q0 := authalicQ(math.Sin(phi0), e, e2)
 	qp := authalicQ(1, e, e2)
@@ -49,6 +80,19 @@ func (laea LambertAzimuthalEqualArea) ToGeographic(s Spheroid, east, north, h fl
 	phi0 := radian(laea.Latf)
 	lambda0 := radian(laea.Lonf)
 	e, e2 := s.E(), s.E2()
+
+	if laea.polar() {
+		qp := authalicQ(1, e, e2)
+		dE, dN := east-laea.Eastf, north-laea.Northf
+		rho := math.Hypot(dE, dN)
+		betai := math.Asin(clamp(1-rho*rho/(s.A*s.A*qp), -1, 1))
+		lambda := lambda0 + math.Atan2(dE, -dN)
+		if laea.Latf < 0 {
+			betai = -betai
+			lambda = lambda0 + math.Atan2(dE, dN)
+		}
+		return degree(lambda), degree(authalicToGeodetic(betai, s)), h
+	}
 
 	q0 := authalicQ(math.Sin(phi0), e, e2)
 	qp := authalicQ(1, e, e2)

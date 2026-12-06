@@ -157,6 +157,7 @@ func (pp parts) asSpheroid() (Spheroid, error) {
 	if hasFi {
 		s.Fi = fi // fi=0 is a sphere (authalic / planetary)
 	}
+
 	if code, ok := pp.getPart("epsg").asInt(); ok {
 		s.EPSG = code
 	}
@@ -196,6 +197,8 @@ func (pp parts) asDatum() (Datum, error) {
 		}
 		d.Spheroid = s
 	}
+	// epsg on the header is the datum code. The ellipsoid code comes from the
+	// spheroid file when the header names one, or is absent when a and fi are inlined.
 	if code, ok := header.getPart("epsg").asInt(); ok {
 		d.EPSG = code
 	}
@@ -206,6 +209,9 @@ func (pp parts) asDatum() (Datum, error) {
 
 	if fi, ok := header.float("fi"); ok {
 		d.Spheroid.Fi = fi
+	}
+	if pm, ok := header.float("pm"); ok {
+		d.PrimeMeridian = pm
 	}
 
 	if d.Spheroid.A == 0 {
@@ -242,7 +248,7 @@ func (pp parts) asDatum() (Datum, error) {
 
 	sortTransformations(d.Transformations)
 
-	return d, nil
+	return d.withPrimeMeridian(), nil
 }
 
 func sortTransformations(ts []Transformation) {

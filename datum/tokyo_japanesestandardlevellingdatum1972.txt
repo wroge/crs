@@ -1,1 +1,2 @@
 spheroid=bessel1841 epsg=6301
+accuracy=999 bbox=-180,-90,180,90 ballpark=true target=tokyo operation=identity

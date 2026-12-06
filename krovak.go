@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -14,7 +15,7 @@ type Krovak struct {
 }
 
 func (cs Krovak) String() string {
-	return build("krovak").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"alpha", cs.Alpha,
@@ -22,6 +23,18 @@ func (cs Krovak) String() string {
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs Krovak) Type() string {
+	return "krovak"
+}
+
+func (cs Krovak) MarshalJSON() ([]byte, error) {
+	type plain Krovak
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (k Krovak) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {

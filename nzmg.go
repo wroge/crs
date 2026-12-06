@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -12,12 +13,24 @@ type NewZealandMapGrid struct {
 }
 
 func (cs NewZealandMapGrid) String() string {
-	return build("new_zealand_map_grid").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs NewZealandMapGrid) Type() string {
+	return "new_zealand_map_grid"
+}
+
+func (cs NewZealandMapGrid) MarshalJSON() ([]byte, error) {
+	type plain NewZealandMapGrid
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 const (

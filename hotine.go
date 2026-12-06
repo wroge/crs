@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -15,7 +16,7 @@ type HotineObliqueMercatorA struct {
 }
 
 func (cs HotineObliqueMercatorA) String() string {
-	return build("hotine_oblique_mercator_a").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"azimuth", cs.Alpha,
@@ -26,23 +27,41 @@ func (cs HotineObliqueMercatorA) String() string {
 	).String()
 }
 
+func (cs HotineObliqueMercatorA) Type() string {
+	return "hotine_oblique_mercator_a"
+}
+
+func (cs HotineObliqueMercatorA) MarshalJSON() ([]byte, error) {
+	type plain HotineObliqueMercatorA
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
+}
+
 type hotineConsts struct {
-	A, B, H, gamma0, lon0, gammaC float64
+	A, B, H, gamma0, lon0, gammaC, uC float64
 }
 
 func (cs HotineObliqueMercatorA) consts(s Spheroid) hotineConsts {
+	return hotineConstants(s, cs.Latf, cs.Lonf, cs.Alpha, cs.Gamma, cs.Scale)
+}
+
+// hotineConstants are the constants shared by both Hotine variants. uC is the
+// distance of the projection centre from the natural origin along the initial line.
+func hotineConstants(s Spheroid, latf, lonf, alpha, gamma, scale float64) hotineConsts {
 	a := s.A
 	e := s.E()
 	e2 := s.E2()
-	kC := cs.Scale
+	kC := scale
 	if kC == 0 {
 		kC = 1
 	}
 
-	phiC := radian(cs.Latf)
-	lambdaC := radian(cs.Lonf)
-	alphaC := radian(cs.Alpha)
-	gammaC := radian(cs.Gamma)
+	phiC := radian(latf)
+	lambdaC := radian(lonf)
+	alphaC := radian(alpha)
+	gammaC := radian(gamma)
 
 	sinPhi := math.Sin(phiC)
 	cosPhi := math.Cos(phiC)
@@ -62,13 +81,35 @@ func (cs HotineObliqueMercatorA) consts(s Spheroid) hotineConsts {
 	G := (F - 1/F) / 2
 	gamma0 := math.Asin(clamp(math.Sin(alphaC)/D, -1, 1))
 	lon0 := lambdaC - math.Asin(clamp(G*math.Tan(gamma0), -1, 1))/B
+	// For an azimuth of 90° this equals the special case A (λC − λ0) of the
+	// Guidance Note, because then G tan γ0 = 1 and λC − λ0 = π / (2B).
+	uC := A / B * math.Atan2(math.Sqrt(D2-1), math.Cos(alphaC)) * sLat
 
-	return hotineConsts{A: A, B: B, H: H, gamma0: gamma0, lon0: lon0, gammaC: gammaC}
+	return hotineConsts{A: A, B: B, H: H, gamma0: gamma0, lon0: lon0, gammaC: gammaC, uC: uC}
 }
 
 func (cs HotineObliqueMercatorA) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {
-	e := s.E()
 	c := cs.consts(s)
+	u, v := c.skew(s, lon, lat)
+
+	east := v*math.Cos(c.gammaC) + u*math.Sin(c.gammaC) + cs.Eastf
+	north := u*math.Cos(c.gammaC) - v*math.Sin(c.gammaC) + cs.Northf
+	return east, north, h
+}
+
+func (cs HotineObliqueMercatorA) ToGeographic(s Spheroid, east, north, h float64) (float64, float64, float64) {
+	c := cs.consts(s)
+
+	v := (east-cs.Eastf)*math.Cos(c.gammaC) - (north-cs.Northf)*math.Sin(c.gammaC)
+	u := (north-cs.Northf)*math.Cos(c.gammaC) + (east-cs.Eastf)*math.Sin(c.gammaC)
+
+	lon, lat := c.unskew(s, u, v)
+	return lon, lat, h
+}
+
+// skew returns the (u, v) coordinates of a point relative to the natural origin.
+func (c hotineConsts) skew(s Spheroid, lon, lat float64) (u, v float64) {
+	e := s.E()
 	phi := radian(lat)
 	dLam := wrapPi(radian(lon) - c.lon0)
 
@@ -80,26 +121,21 @@ func (cs HotineObliqueMercatorA) FromGeographic(s Spheroid, lon, lat, h float64)
 	V := math.Sin(c.B * dLam)
 	U := (-V*math.Cos(c.gamma0) + S*math.Sin(c.gamma0)) / T
 
-	v := c.A * math.Log((1-U)/(1+U)) / (2 * c.B)
-	u := c.A * math.Atan2(
+	v = c.A * math.Log((1-U)/(1+U)) / (2 * c.B)
+	u = c.A * math.Atan2(
 		S*math.Cos(c.gamma0)+V*math.Sin(c.gamma0),
 		math.Cos(c.B*dLam),
 	) / c.B
 
-	east := v*math.Cos(c.gammaC) + u*math.Sin(c.gammaC) + cs.Eastf
-	north := u*math.Cos(c.gammaC) - v*math.Sin(c.gammaC) + cs.Northf
-	return east, north, h
+	return u, v
 }
 
-func (cs HotineObliqueMercatorA) ToGeographic(s Spheroid, east, north, h float64) (float64, float64, float64) {
+// unskew is the inverse of skew and returns degrees.
+func (c hotineConsts) unskew(s Spheroid, u, v float64) (lon, lat float64) {
 	e2 := s.E2()
 	e4 := e2 * e2
 	e6 := e4 * e2
 	e8 := e4 * e4
-	c := cs.consts(s)
-
-	v := (east-cs.Eastf)*math.Cos(c.gammaC) - (north-cs.Northf)*math.Sin(c.gammaC)
-	u := (north-cs.Northf)*math.Cos(c.gammaC) + (east-cs.Eastf)*math.Sin(c.gammaC)
 
 	Q := math.Exp(-(c.B * v / c.A))
 	S := (Q - 1/Q) / 2
@@ -115,10 +151,66 @@ func (cs HotineObliqueMercatorA) ToGeographic(s Spheroid, east, north, h float64
 		(7*e6/120+81*e8/1120)*math.Sin(6*chi) +
 		(4279*e8/161280)*math.Sin(8*chi)
 
-	lon := c.lon0 - math.Atan2(
+	lam := c.lon0 - math.Atan2(
 		S*math.Cos(c.gamma0)-V*math.Sin(c.gamma0),
 		math.Cos(c.B*u/c.A),
 	)/c.B
 
-	return degree(lon), degree(phi), h
+	return degree(lam), degree(phi)
+}
+
+// HotineObliqueMercatorB is EPSG method 9815. Eastf and Northf are the grid
+// coordinates of the projection centre (EC, NC), not of the natural origin.
+type HotineObliqueMercatorB struct {
+	Lonf   float64 `json:"lonf"`
+	Latf   float64 `json:"latf"`
+	Alpha  float64 `json:"azimuth"`
+	Gamma  float64 `json:"gamma"`
+	Scale  float64 `json:"scale"`
+	Eastf  float64 `json:"eastf"`
+	Northf float64 `json:"northf"`
+}
+
+func (cs HotineObliqueMercatorB) String() string {
+	return build(cs.Type()).addAll(
+		"lonf", cs.Lonf,
+		"latf", cs.Latf,
+		"azimuth", cs.Alpha,
+		"gamma", cs.Gamma,
+		"scale", cs.Scale,
+		"eastf", cs.Eastf,
+		"northf", cs.Northf,
+	).String()
+}
+
+func (cs HotineObliqueMercatorB) Type() string {
+	return "hotine_oblique_mercator_b"
+}
+
+func (cs HotineObliqueMercatorB) MarshalJSON() ([]byte, error) {
+	type plain HotineObliqueMercatorB
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
+}
+
+func (cs HotineObliqueMercatorB) FromGeographic(s Spheroid, lon, lat, h float64) (float64, float64, float64) {
+	c := hotineConstants(s, cs.Latf, cs.Lonf, cs.Alpha, cs.Gamma, cs.Scale)
+	u, v := c.skew(s, lon, lat)
+	u -= c.uC
+
+	east := v*math.Cos(c.gammaC) + u*math.Sin(c.gammaC) + cs.Eastf
+	north := u*math.Cos(c.gammaC) - v*math.Sin(c.gammaC) + cs.Northf
+	return east, north, h
+}
+
+func (cs HotineObliqueMercatorB) ToGeographic(s Spheroid, east, north, h float64) (float64, float64, float64) {
+	c := hotineConstants(s, cs.Latf, cs.Lonf, cs.Alpha, cs.Gamma, cs.Scale)
+
+	v := (east-cs.Eastf)*math.Cos(c.gammaC) - (north-cs.Northf)*math.Sin(c.gammaC)
+	u := (north-cs.Northf)*math.Cos(c.gammaC) + (east-cs.Eastf)*math.Sin(c.gammaC) + c.uC
+
+	lon, lat := c.unskew(s, u, v)
+	return lon, lat, h
 }

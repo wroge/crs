@@ -102,6 +102,7 @@ func TestSeriesEdgeBudget(t *testing.T) {
 		"cassini_soldner",
 		"hyperbolic_cassini_soldner",
 		"hotine_oblique_mercator_a",
+		"hotine_oblique_mercator_b",
 		"laborde_oblique_mercator",
 		"new_zealand_map_grid",
 		"american_polyconic",

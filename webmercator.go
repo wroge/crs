@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -13,13 +14,25 @@ type WebMercator struct {
 }
 
 func (cs WebMercator) String() string {
-	return build("web_mercator").addAll(
+	return build(cs.Type()).addAll(
 		"lonf", cs.Lonf,
 		"latf", cs.Latf,
 		"scale", cs.Scale,
 		"eastf", cs.Eastf,
 		"northf", cs.Northf,
 	).String()
+}
+
+func (cs WebMercator) Type() string {
+	return "web_mercator"
+}
+
+func (cs WebMercator) MarshalJSON() ([]byte, error) {
+	type plain WebMercator
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{cs.Type(), plain(cs)})
 }
 
 func (cs WebMercator) k() float64 {

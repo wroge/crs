@@ -1,6 +1,7 @@
 package crs
 
 import (
+	"encoding/json"
 	"math"
 )
 
@@ -9,10 +10,19 @@ type VerticalOffset struct {
 }
 
 func (o VerticalOffset) String() string {
-	return build("").addAll(
-		"operation", "vertical_offset",
-		"dh", o.Dh,
-	).String()
+	return build(o.Type()).add("dh", o.Dh).String()
+}
+
+func (o VerticalOffset) Type() string {
+	return "vertical_offset"
+}
+
+func (o VerticalOffset) MarshalJSON() ([]byte, error) {
+	type plain VerticalOffset
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{o.Type(), plain(o)})
 }
 
 func (o VerticalOffset) ToTarget(source, target Spheroid, lon, lat, h float64) (float64, float64, float64, error) {
@@ -32,14 +42,25 @@ type VerticalOffsetAndSlope struct {
 }
 
 func (o VerticalOffsetAndSlope) String() string {
-	return build("").addAll(
-		"operation", "vertical_offset_and_slope",
+	return build(o.Type()).addAll(
 		"lat0", o.Lat0,
 		"lon0", o.Lon0,
 		"dh", o.Dh,
 		"slope_lat", o.SlopeLat,
 		"slope_lon", o.SlopeLon,
 	).String()
+}
+
+func (o VerticalOffsetAndSlope) Type() string {
+	return "vertical_offset_and_slope"
+}
+
+func (o VerticalOffsetAndSlope) MarshalJSON() ([]byte, error) {
+	type plain VerticalOffsetAndSlope
+	return json.Marshal(struct {
+		Type string `json:"type"`
+		plain
+	}{o.Type(), plain(o)})
 }
 
 func (o VerticalOffsetAndSlope) delta(s Spheroid, lon, lat float64) float64 {

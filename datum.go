@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -12,6 +13,9 @@ import (
 )
 
 var (
+	// WGS84 matches datum/wgs84.txt and spheroid/wgs84.txt.
+	// LoadDatum reads those files; this value is the same record for callers
+	// that use the variable directly.
 	WGS84 = Datum{
 		Name: "wgs84",
 		EPSG: 6326,
@@ -43,11 +47,6 @@ func LoadDatum(name string) (d Datum, err error) {
 		return v.(Datum), nil
 	}
 
-	switch name {
-	case "wgs84":
-		return WGS84, nil
-	}
-
 	defer func() {
 		if err == nil {
 			datumStore.Store(name, d)
@@ -71,7 +70,7 @@ func LoadDatum(name string) (d Datum, err error) {
 
 	d.Name = name
 
-	return d, nil
+	return d.withPrimeMeridian().withWGS84Link(), nil
 }
 
 func stripComment(line string) string {
@@ -134,8 +133,18 @@ func (pp parts) asTransformation() (Transformation, error) {
 	if code, ok := pp.getPart("epsg").asInt(); ok {
 		t.EPSG = code
 	}
+	if v, ok := pp.getPart("ballpark").asString(); ok {
+		b, err := strconv.ParseBool(v)
+		if err != nil {
+			return Transformation{}, fmt.Errorf("ballpark=%s: %w", v, err)
+		}
+		t.Ballpark = b
+	}
 	if name, ok := pp.getPart("name").asString(); ok {
 		t.Name = name
+	}
+	if frame, ok := pp.getPart("frame").asString(); ok {
+		t.Frame = strings.ToLower(frame)
 	}
 
 	bbox, ok := pp.getPart("bbox").asBoundingBox()
@@ -429,8 +438,17 @@ func (p part) asBoundingBox() (BoundingBox, bool) {
 }
 
 type Datum struct {
-	Name            string           `json:"name"`
-	EPSG            int              `json:"epsg,omitempty"`
+	Name string `json:"name"`
+	// EPSG is the datum code, for example 6314 for DHDN.
+	// In the datum file it is the epsg token on the header, after the spheroid name:
+	// spheroid=bessel1841 epsg=6314. That token is not the ellipsoid code.
+	// Zero means the record has no code.
+	EPSG int `json:"epsg,omitempty"`
+	// PrimeMeridian is degrees east of Greenwich. Zero is Greenwich.
+	// Coordinates of this datum are counted from it. A longitude_rotation
+	// to the Greenwich sibling uses this value. A rotation that publishes a
+	// different meridian keeps its own offset.
+	PrimeMeridian   float64          `json:"prime_meridian,omitempty"`
 	Spheroid        Spheroid         `json:"spheroid"`
 	Transformations []Transformation `json:"transformations"`
 
@@ -438,8 +456,9 @@ type Datum struct {
 	// is false (plain Transform), time-specific Helmerts are excluded from paths.
 	coordinateEpoch    float64
 	hasCoordinateEpoch bool
-	// restricted is set when Restrict removed every transformation. The published
-	// datum can still have operations; this empty list is not a WGS 84 identity.
+	// restricted is set when Restrict removed every transformation. The datum
+	// keeps its spheroid for projection and for display. A transformation from
+	// it is an error, not a search of the published operations.
 	restricted bool
 }
 
@@ -447,6 +466,9 @@ func (d Datum) String() string {
 	b := build("").add("spheroid", d.Spheroid.Name)
 	if d.EPSG != 0 {
 		b = b.add("epsg", strconv.Itoa(d.EPSG))
+	}
+	if pm := d.primeMeridianLongitude(); pm != 0 {
+		b = b.add("pm", formatFloat(pm))
 	}
 	return b.add("", d.Transformations).String()
 }
@@ -471,27 +493,34 @@ func (d Datum) Restrict(bbox ...BoundingBox) (Datum, error) {
 		return false
 	})
 
-	if len(t) == 0 {
-		// The copy keeps the spheroid for same-datum projection and for display.
-		// Pathfinding reloads the published datum and selects by the point.
-		return Datum{
-			Name:               d.Name,
-			EPSG:               d.EPSG,
-			Spheroid:           d.Spheroid,
-			coordinateEpoch:    d.coordinateEpoch,
-			hasCoordinateEpoch: d.hasCoordinateEpoch,
-			restricted:         true,
-		}, nil
-	}
-
-	return Datum{
+	out := Datum{
 		Name:               d.Name,
 		EPSG:               d.EPSG,
+		PrimeMeridian:      d.primeMeridianLongitude(),
 		Spheroid:           d.Spheroid,
-		Transformations:    t,
 		coordinateEpoch:    d.coordinateEpoch,
 		hasCoordinateEpoch: d.hasCoordinateEpoch,
-	}, nil
+	}
+	if len(t) == 0 {
+		out.restricted = true
+	} else {
+		out.Transformations = t
+	}
+
+	return out, nil
+}
+
+func (d Datum) closed() error {
+	if !d.restricted || len(d.Transformations) > 0 {
+		return nil
+	}
+
+	name := d.Name
+	if name == "" {
+		name = "datum"
+	}
+
+	return fmt.Errorf("%s: no transformation in the area of use", name)
 }
 
 // AtEpoch returns a copy of d with time-dependent operations evaluated at epoch
@@ -502,6 +531,7 @@ func (d Datum) AtEpoch(epoch float64) Datum {
 	out := Datum{
 		Name:               d.Name,
 		EPSG:               d.EPSG,
+		PrimeMeridian:      d.primeMeridianLongitude(),
 		Spheroid:           d.Spheroid,
 		coordinateEpoch:    epoch,
 		hasCoordinateEpoch: true,
@@ -545,14 +575,83 @@ func operationAtEpoch(op Operation, epoch float64) Operation {
 	}
 }
 
+// minPrimeMeridian skips a longitude_rotation that is a datum shift rather than
+// a prime meridian. Tokyo 1892 to Korean 1985 is 10″. Every prime meridian
+// here is at least 2°.
+const minPrimeMeridian = 0.1
+
+// sameMeridian is one arcsecond. The two Paris longitudes differ by 0.075″,
+// so both are this meridian. The Ferro meridian and the MGI 1901 convention
+// differ by 14″, so that rotation keeps its published offset.
+const sameMeridian = 1.0 / 3600
+
 // primeMeridianLongitude is degrees east of Greenwich for this datum's prime
-// meridian, taken from a longitude_rotation hop (0 when the datum is Greenwich-based).
-// EPSG areas of use are Greenwich-oriented; use lon+primeMeridianLongitude() for Contains.
+// meridian. EPSG areas of use are Greenwich-oriented; use lon+primeMeridianLongitude()
+// for Contains. A datum file that does not say pm= takes the value from its
+// longitude_rotation, once, so Restrict can drop that operation and keep the meridian.
 func (d Datum) primeMeridianLongitude() float64 {
-	for _, t := range d.Transformations {
-		if lr, ok := t.Operation.(LongitudeRotation); ok {
-			return lr.Lon
+	if d.PrimeMeridian != 0 {
+		return d.PrimeMeridian
+	}
+
+	return primeMeridianOf(d.Transformations)
+}
+
+func (d Datum) withPrimeMeridian() Datum {
+	if d.PrimeMeridian == 0 {
+		d.PrimeMeridian = primeMeridianOf(d.Transformations)
+	}
+
+	return d
+}
+
+// withMeridian copies t so a longitude_rotation to the Greenwich sibling uses
+// the datum meridian. The published offset stays on the stored operation.
+func (d Datum) withMeridian(t Transformation) Transformation {
+	lr, ok := t.Operation.(LongitudeRotation)
+	if !ok {
+		return t
+	}
+
+	pm := d.primeMeridianLongitude()
+	if pm == 0 || math.Abs(lr.Lon-pm) >= sameMeridian {
+		return t
+	}
+
+	lr.Lon = pm
+	t.Operation = lr
+
+	return t
+}
+
+// withWGS84Link gives a datum that publishes no operation an explicit ballpark
+// link to WGS 84. An empty list is then only what Restrict leaves behind, not a
+// silent hub. The prime meridian stays on the datum.
+func (d Datum) withWGS84Link() Datum {
+	if len(d.Transformations) > 0 || strings.EqualFold(d.Name, "wgs84") {
+		return d
+	}
+
+	wgs := WGS84
+	d.Transformations = []Transformation{{
+		Accuracy:    999,
+		Ballpark:    true,
+		BoundingBox: World,
+		Target:      &wgs,
+		Operation:   Identity{},
+	}}
+
+	return d
+}
+
+func primeMeridianOf(ts []Transformation) float64 {
+	for _, t := range ts {
+		lr, ok := t.Operation.(LongitudeRotation)
+		if !ok || math.Abs(lr.Lon) < minPrimeMeridian {
+			continue
 		}
+
+		return lr.Lon
 	}
 
 	return 0
@@ -563,6 +662,10 @@ func (d Datum) ToWGS84(lon, lat, h float64) (float64, float64, float64, error) {
 }
 
 func (d Datum) toWGS84Visited(lon, lat, h float64, visited map[string]bool) (float64, float64, float64, error) {
+	if err := d.closed(); err != nil {
+		return 0, 0, 0, err
+	}
+
 	if len(d.Transformations) == 0 {
 		return lon, lat, h, nil
 	}
@@ -588,6 +691,7 @@ func (d Datum) toWGS84Visited(lon, lat, h float64, visited map[string]bool) (flo
 			continue
 		}
 
+		t = d.withMeridian(t)
 		lon0, lat0, h0, err := t.toWGS84Visited(d.Spheroid, lon, lat, h, visited, glon)
 		if err != nil {
 			lastErr = err
@@ -611,6 +715,10 @@ func (d Datum) FromWGS84(lon0, lat0, h0 float64) (float64, float64, float64, err
 }
 
 func (d Datum) fromWGS84Visited(lon0, lat0, h0 float64, visited map[string]bool) (float64, float64, float64, error) {
+	if err := d.closed(); err != nil {
+		return 0, 0, 0, err
+	}
+
 	if len(d.Transformations) == 0 {
 		return lon0, lat0, h0, nil
 	}
@@ -635,6 +743,7 @@ func (d Datum) fromWGS84Visited(lon0, lat0, h0 float64, visited map[string]bool)
 			continue
 		}
 
+		t = d.withMeridian(t)
 		lon, lat, h, err := t.fromWGS84Visited(d.Spheroid, lon0, lat0, h0, visited)
 		if err != nil {
 			lastErr = err
@@ -654,48 +763,32 @@ func (d Datum) fromWGS84Visited(lon0, lat0, h0 float64, visited map[string]bool)
 }
 
 func (d Datum) TransformTo(target Datum, lon, lat, h float64) (float64, float64, float64, error) {
+	lon, lat, h, _, err := d.TransformToWithAccuracy(target, lon, lat, h)
+
+	return lon, lat, h, err
+}
+
+// TransformToWithAccuracy is TransformTo that also reports the accuracy of the
+// datum path applied to this point.
+func (d Datum) TransformToWithAccuracy(target Datum, lon, lat, h float64) (float64, float64, float64, Accuracy, error) {
+	return d.transformTo(target, lon, lat, h)
+}
+
+func (d Datum) transformTo(target Datum, lon, lat, h float64) (float64, float64, float64, Accuracy, error) {
 	if d.Name == target.Name {
-		return lon, lat, h, nil
+		return lon, lat, h, Accuracy{}, nil
+	}
+	if err := d.closed(); err != nil {
+		return 0, 0, 0, Accuracy{}, err
+	}
+	if err := target.closed(); err != nil {
+		return 0, 0, 0, Accuracy{}, err
 	}
 
-	hasEpoch := d.hasCoordinateEpoch || target.hasCoordinateEpoch
-	epoch := d.coordinateEpoch
+	ctx := pathContext{hasEpoch: d.hasCoordinateEpoch || target.hasCoordinateEpoch, epoch: d.coordinateEpoch}
 	if target.hasCoordinateEpoch {
-		epoch = target.coordinateEpoch
+		ctx.epoch = target.coordinateEpoch
 	}
 
-	excluded := make(map[edgeKey]bool)
-	var lastErr error
-
-	for {
-		path, err := findBestPath(d, target, lon, lat, excluded, hasEpoch, epoch)
-		if err != nil {
-			if lastErr != nil {
-				return 0, 0, 0, lastErr
-			}
-			return 0, 0, 0, err
-		}
-
-		outLon, outLat, outH, failed, err := applyPath(path, lon, lat, h, excluded, hasEpoch, epoch)
-		if err == nil {
-			return outLon, outLat, outH, nil
-		}
-
-		lastErr = err
-		if len(failed) == 0 {
-			return 0, 0, 0, lastErr
-		}
-
-		grew := false
-		for _, k := range failed {
-			if !excluded[k] {
-				excluded[k] = true
-				grew = true
-			}
-		}
-
-		if !grew {
-			return 0, 0, 0, lastErr
-		}
-	}
+	return transformPath(d, target, lon, lat, h, ctx)
 }

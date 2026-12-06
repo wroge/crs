@@ -1,4 +1,4 @@
-spheroid=clarke1880ign epsg=6807
-accuracy=0.02 bbox=8.5,41.31,9.63,43.07 name="RGF93 v2b to NGF-IGN78 height (3)" target=ntfparis operation=vertical_grid grid=fr_ign_RAC23.tif
-accuracy=0.05 bbox=8.5,41.31,9.63,43.07 name="RGF93 v2 to NGF-IGN78 height (2)" target=ntfparis operation=vertical_grid grid=fr_ign_RAC09.tif
-accuracy=0.5 bbox=8.5,41.31,9.63,43.07 epsg=10003 name="ETRS89 to NGF-IGN78 height (1)" target=ntfparis operation=vertical_grid grid=ggf97a_corse.txt
+spheroid=clarke1880ign epsg=6807 pm=2.3372291699999908
+accuracy=0.02 bbox=8.5,41.31,9.63,43.07 name="RGF93 v2b to NGF-IGN78 height (3)" target=ntfparis frame=rgf93v2b operation=vertical_grid grid=fr_ign_RAC23.tif
+accuracy=0.05 bbox=8.5,41.31,9.63,43.07 name="RGF93 v2 to NGF-IGN78 height (2)" target=ntfparis frame=rgf93v2 operation=vertical_grid grid=fr_ign_RAC09.tif
+accuracy=0.5 bbox=8.5,41.31,9.63,43.07 epsg=10003 name="ETRS89 to NGF-IGN78 height (1)" target=ntfparis frame=etrs89 operation=vertical_grid grid=ggf97a_corse.txt
