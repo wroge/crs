@@ -1,2 +1,2 @@
-spheroid=grs1980 epsg=6258
+spheroid=grs1980
 accuracy=0.3 bbox=-16.1,47.42,3.4,63.89 epsg=10155 name="ETRS89 to CD UK & Ireland VORF08 depth (1)" target=etrs89 operation=vertical_grid grid=VORF-UK08_ETRF_to_CD.vrf

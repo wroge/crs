@@ -1,2 +1,2 @@
-spheroid=international1924 epsg=6710
+spheroid=international1924
 accuracy=999 bbox=-180,-90,180,90 ballpark=true target=astrodos71 operation=identity

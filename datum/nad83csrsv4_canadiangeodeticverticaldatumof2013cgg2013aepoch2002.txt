@@ -1,2 +1,2 @@
-spheroid=grs1980 epsg=1195
+spheroid=grs1980
 accuracy=0.05 bbox=-141.01,38.21,-40.73,86.46 name="NAD83(CSRS)v4 to CGVD2013a(2002) height (1)" target=nad83csrsv4 operation=vertical_grid grid=ca_nrc_CGG2013an83.tif

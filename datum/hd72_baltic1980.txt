@@ -1,3 +1,3 @@
-spheroid=grs1967 epsg=6237
+spheroid=grs1967
 accuracy=0.05 bbox=16.11,45.74,22.9,48.58 epsg=10661 name="ETRF2000 to EOMA 1980 height (1)" target=hd72 frame=etrf2000 operation=vertical_grid grid=hu_sgo_vitel2014.tif
 accuracy=0.06 bbox=16.11,45.74,22.9,48.58 epsg=10666 name="ETRF2000 to EOMA 1980 height (2)" target=hd72 frame=etrf2000 operation=vertical_grid grid=hu_bme_geoid2014.tif

@@ -1,2 +1,2 @@
-spheroid=international1924 epsg=6181
+spheroid=international1924
 accuracy=999 bbox=-180,-90,180,90 ballpark=true target=luref operation=identity

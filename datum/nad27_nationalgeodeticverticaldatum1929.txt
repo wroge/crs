@@ -1,2 +1,2 @@
-spheroid=clarke1866 epsg=6267
+spheroid=clarke1866
 accuracy=999 bbox=-180,-90,180,90 ballpark=true target=nad27 operation=identity

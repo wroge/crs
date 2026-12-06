@@ -1,2 +1,2 @@
-spheroid=airy1830 epsg=6277
+spheroid=airy1830
 accuracy=0.008 bbox=-7.06,49.93,1.8,58.71 name="ETRS89 to ODN height (2)" target=osgb36 frame=etrs89 operation=vertical_grid grid=uk_os_OSGM15_GB.tif

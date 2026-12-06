@@ -89,7 +89,7 @@ transform, err := crs.TransformAt(4326, 4258, 2014.81) // regional time_specific
 go install github.com/wroge/crs/cmd/crs@v0.0.5
 ```
 
-`crs transform` reads points from stdin and loads a coordinate reference system. `crs info` prints a system, a datum, a spheroid, or an operation.
+`crs transform` converts each point from the source coordinate reference system to the target and writes that point. It reads one point per line from stdin. `crs info` prints a system, a datum, a spheroid, or an operation.
 
 ```sh
 echo '10 50 0' | crs transform 4326 32632

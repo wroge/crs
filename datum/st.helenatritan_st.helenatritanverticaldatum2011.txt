@@ -1,2 +1,2 @@
-spheroid=wgs84 epsg=1173
+spheroid=wgs84
 accuracy=999 bbox=-180,-90,180,90 ballpark=true target=st.helenatritan operation=identity

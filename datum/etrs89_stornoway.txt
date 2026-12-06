@@ -1,2 +1,2 @@
-spheroid=grs1980 epsg=6258
+spheroid=grs1980
 accuracy=0.011 bbox=-7.72,56.76,-6.1,58.54 name="ETRS89 to Stornoway height (2)" target=etrs89 operation=vertical_grid grid=uk_os_OSGM15_GB.tif

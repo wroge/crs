@@ -1,4 +1,4 @@
-spheroid=grs1980 epsg=1073
+spheroid=grs1980
 accuracy=0.05 bbox=-62.92,17.82,-62.73,17.98 epsg=10896 name="RGAF09 to IGN 1988 SB height (3)" target=rgaf09 operation=vertical_grid grid=GG23SB.tac
 accuracy=0.1 bbox=-62.92,17.82,-62.73,17.98 name="RGAF09 to IGN 1988 SB height (2)" target=rgaf09 operation=vertical_grid grid=fr_ign_gg10_sbv2.tif
 accuracy=0.2 bbox=-62.92,17.82,-62.73,17.98 name="RRAF 1991 to IGN 1988 SB height (1)" target=rgaf09 frame=rraf1991 operation=vertical_grid grid=fr_ign_ggg00_sbv2.tif

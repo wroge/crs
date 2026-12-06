@@ -1,2 +1,2 @@
-spheroid=grs1980 epsg=1100
+spheroid=grs1980
 accuracy=0.03 bbox=-80.14,19.63,-79.93,19.74 epsg=6139 name="CIGD11 to LCVD61 height (ft) (1)" target=cigd11 operation=vertical_grid grid=LCGM0811.TXT

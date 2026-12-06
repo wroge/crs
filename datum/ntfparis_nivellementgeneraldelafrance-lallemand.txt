@@ -1,2 +1,2 @@
-spheroid=clarke1880ign epsg=6807 pm=2.3372291699999908
+spheroid=clarke1880ign pm=2.3372291699999908
 accuracy=999 bbox=-180,-90,180,90 ballpark=true target=ntfparis operation=identity

@@ -1,2 +1,2 @@
-spheroid=grs1980 epsg=6258
+spheroid=grs1980
 accuracy=0.018 bbox=-1.78,59.83,-0.67,60.87 name="ETRS89 to Lerwick height (2)" target=etrs89 operation=vertical_grid grid=uk_os_OSGM15_GB.tif

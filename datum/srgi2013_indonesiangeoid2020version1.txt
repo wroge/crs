@@ -1,2 +1,2 @@
-spheroid=wgs84 epsg=1293
+spheroid=wgs84
 accuracy=0.0 bbox=92.01,-13.95,141.46,7.79 epsg=9305 name="SRGI2013 to INAGeoid2020 v1 height (1)" target=srgi2013 operation=vertical_grid grid=INAGEOID2020v1.gtx

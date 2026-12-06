@@ -1,2 +1,2 @@
-spheroid=international1924 epsg=6123
+spheroid=international1924
 accuracy=0.03 bbox=19.24,59.75,31.59,70.09 epsg=10693 name="EUREF-FIN to N60 height (1)" target=kkj frame=euref-fin operation=vertical_grid grid=fi_nls_fin2000.tif

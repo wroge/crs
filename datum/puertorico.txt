@@ -1,5 +1,5 @@
 spheroid=clarke1866 epsg=6139
 accuracy=0.05 bbox=-67.97,17.62,-64.25,18.78 name="Puerto Rico to NAD83 (1)" target=nad83 operation=horizontal_grid grid=us_noaa_prvi.tif
-accuracy=1.5 bbox=-67.97,17.62,-64.51,18.57 epsg=8583 name="Puerto Rico to NAD83 (1)" target=nad83 operation=horizontal_grid grid=us_noaa_prvi.tif
+accuracy=1.5 bbox=-67.97,17.62,-64.51,18.57 name="Puerto Rico to NAD83 (1)" target=nad83 operation=horizontal_grid grid=us_noaa_prvi.tif
 accuracy=2.0 bbox=-67.97,17.87,-65.19,18.57 name="Puerto Rico to WGS 84 (4)" operation=horizontal_grid grid=us_noaa_prvi.tif
 accuracy=6.0 bbox=-67.97,17.62,-64.25,18.78 epsg=1893 name="Puerto Rico to WGS 84 (3)" operation=geocentric_translations tx=11.0 ty=72.0 tz=-101.0
