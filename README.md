@@ -1,10 +1,10 @@
 # crs
 
 [![Coverage](https://wroge.github.io/crs/badges/coverage.svg)](https://wroge.github.io/crs/)
-[![go.dev reference](https://img.shields.io/badge/go.dev-reference-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/github.com/wroge/crs@v0.0.5)
+[![go.dev reference](https://img.shields.io/badge/go.dev-reference-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/github.com/wroge/crs@v0.0.6)
 
 ```sh
-go get github.com/wroge/crs@v0.0.5
+go get github.com/wroge/crs@v0.0.6
 ```
 
 Go library for coordinate reference systems, map projections, and datum
@@ -86,7 +86,7 @@ transform, err := crs.TransformAt(4326, 4258, 2014.81) // regional time_specific
 ## CLI
 
 ```sh
-go install github.com/wroge/crs/cmd/crs@v0.0.5
+go install github.com/wroge/crs/cmd/crs@v0.0.6
 ```
 
 `crs transform` converts each point from the source coordinate reference system to the target and writes that point. It reads one point per line from stdin. `crs info` prints a system, a datum, a spheroid, or an operation.
