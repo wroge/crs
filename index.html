@@ -79,7 +79,7 @@
 				
 				<option value="file11">github.com/wroge/crs/datum_path.go (82.1%)</option>
 				
-				<option value="file12">github.com/wroge/crs/epsg_catalog.go (86.0%)</option>
+				<option value="file12">github.com/wroge/crs/epsg_catalog.go (83.0%)</option>
 				
 				<option value="file13">github.com/wroge/crs/epsg_loader.go (93.8%)</option>
 				
@@ -139,7 +139,7 @@
 				
 				<option value="file41">github.com/wroge/crs/molodensky_badekas.go (100.0%)</option>
 				
-				<option value="file42">github.com/wroge/crs/ntv2_grid.go (70.1%)</option>
+				<option value="file42">github.com/wroge/crs/ntv2_grid.go (64.1%)</option>
 				
 				<option value="file43">github.com/wroge/crs/ntv2_gsb.go (0.0%)</option>
 				
@@ -3712,7 +3712,7 @@ func primaryDatum(names []string) string <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">best := ""
         for _, name := range names </span><span class="cov8" title="1">{
-                if !datumCovers(name, names) </span><span class="cov8" title="1">{
+                if !datumCovers(name, names) </span><span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov8" title="1">if best == "" || len(name) &lt; len(best) </span><span class="cov8" title="1">{
@@ -3736,7 +3736,7 @@ func datumCovers(name string, names []string) bool <span class="cov8" title="1">
                 if other == name </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if !strings.HasPrefix(other, name+"_") </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">if !strings.HasPrefix(other, name+"_") </span><span class="cov0" title="0">{
                         return false
                 }</span>
         }
@@ -7324,7 +7324,7 @@ func openGridReader(name string) (io.ReadCloser, error) <span class="cov8" title
                         continue</span>
                 }
 
-                <span class="cov8" title="1">if f, err := os.Open(filepath.Join(dir, name)); err == nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if f, err := os.Open(filepath.Join(dir, name)); err == nil </span><span class="cov8" title="1">{
                         return f, nil
                 }</span>
         }
@@ -7354,39 +7354,39 @@ func openGridReader(name string) (io.ReadCloser, error) <span class="cov8" title
                 return nil, fmt.Errorf("crs: grid %q not found", name)
         }</span>
 
-        <span class="cov8" title="1">if resp.StatusCode != http.StatusOK </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if resp.StatusCode != http.StatusOK </span><span class="cov0" title="0">{
                 _ = resp.Body.Close()
                 return nil, fmt.Errorf("cdn: grid %q: HTTP %s", name, resp.Status)
         }</span>
 
-        <span class="cov8" title="1">if cacheDir == "" </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if cacheDir == "" </span><span class="cov0" title="0">{
                 return resp.Body, nil
         }</span>
 
-        <span class="cov8" title="1">data, err := io.ReadAll(resp.Body)
+        <span class="cov0" title="0">data, err := io.ReadAll(resp.Body)
         _ = resp.Body.Close()
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">final := filepath.Join(cacheDir, name)
+        <span class="cov0" title="0">final := filepath.Join(cacheDir, name)
         tmp := final + ".tmp"
 
         if err = os.MkdirAll(cacheDir, 0o755); err != nil </span><span class="cov0" title="0">{
                 return io.NopCloser(bytes.NewReader(data)), nil
         }</span>
 
-        <span class="cov8" title="1">if err = os.WriteFile(tmp, data, 0o644); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if err = os.WriteFile(tmp, data, 0o644); err != nil </span><span class="cov0" title="0">{
                 return io.NopCloser(bytes.NewReader(data)), nil
         }</span>
 
-        <span class="cov8" title="1">if err = os.Rename(tmp, final); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if err = os.Rename(tmp, final); err != nil </span><span class="cov0" title="0">{
                 _ = os.Remove(tmp)
 
                 return io.NopCloser(bytes.NewReader(data)), nil
         }</span>
 
-        <span class="cov8" title="1">if f, err := os.Open(final); err == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">if f, err := os.Open(final); err == nil </span><span class="cov0" title="0">{
                 return f, nil
         }</span>
 
