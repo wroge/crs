@@ -69,7 +69,7 @@
 				
 				<option value="file6">github.com/wroge/crs/cmd/crs/json.go (85.7%)</option>
 				
-				<option value="file7">github.com/wroge/crs/cmd/crs/main.go (84.6%)</option>
+				<option value="file7">github.com/wroge/crs/cmd/crs/main.go (85.3%)</option>
 				
 				<option value="file8">github.com/wroge/crs/colombia_urban.go (94.1%)</option>
 				
@@ -139,7 +139,7 @@
 				
 				<option value="file41">github.com/wroge/crs/molodensky_badekas.go (100.0%)</option>
 				
-				<option value="file42">github.com/wroge/crs/ntv2_grid.go (64.1%)</option>
+				<option value="file42">github.com/wroge/crs/ntv2_grid.go (70.1%)</option>
 				
 				<option value="file43">github.com/wroge/crs/ntv2_gsb.go (0.0%)</option>
 				
@@ -867,8 +867,8 @@ const usage = `crs transforms coordinates.
 
   crs transform [flags] &lt;from&gt; &lt;to&gt;
   crs info &lt;definition&gt;
-  crs info datum &lt;name&gt;
-  crs info spheroid &lt;name&gt;
+  crs info datum &lt;name|code&gt;
+  crs info spheroid &lt;name|code&gt;
 
 &lt;from&gt; and &lt;to&gt; are a CRS code (4326 or EPSG:4326) or a definition string.
 crs info also accepts an ellipsoid, datum, or operation code, such as 7022,
@@ -892,8 +892,8 @@ identical to its neighbour. Such points can be off by hundreds of metres.
 `
 
 const infoUsage = `usage: crs info &lt;definition&gt;
-       crs info datum &lt;name&gt;
-       crs info spheroid &lt;name&gt;
+       crs info datum &lt;name|code&gt;
+       crs info spheroid &lt;name|code&gt;
 
 Print a coordinate reference system, a datum, or a spheroid.
 &lt;definition&gt; is a CRS code (4326 or EPSG:4326), an ellipsoid, datum, or
@@ -910,9 +910,9 @@ the datum name with that datum's values. A datum or operation line keeps datum=
 and the operation name. The CRS line keeps a single epsg, the datum code.
 -pretty -expand also prints the ellipsoid code under the spheroid.
 -pretty keeps the datum and spheroid names and indents the values that belong to them.
--json prints the library values as objects. A code is an object with crs,
+-json prints the library values as objects. A bare code is an object with crs,
 spheroid, datum, and operations; empty fields are left out. datum and spheroid
-by name stay the record itself. -pretty indents that JSON.
+lookups stay the record itself. -pretty indents that JSON.
 `
 
 func main() <span class="cov0" title="0">{
@@ -1222,8 +1222,30 @@ func formatOperations(datums []crs.Datum, expand, pretty bool) string <span clas
         <span class="cov8" title="1">return strings.Join(parts, sep)</span>
 }
 
+func loadDatumArg(arg string) (crs.Datum, error) <span class="cov8" title="1">{
+        if code, ok := catalogCode(arg); ok </span><span class="cov8" title="1">{
+                hit, ok := crs.DescribeEPSG(code)
+                if !ok || hit.Datum == nil </span><span class="cov8" title="1">{
+                        return crs.Datum{}, fmt.Errorf("datum not found: %s", arg)
+                }</span>
+                <span class="cov8" title="1">return *hit.Datum, nil</span>
+        }
+        <span class="cov8" title="1">return crs.LoadDatum(arg)</span>
+}
+
+func loadSpheroidArg(arg string) (crs.Spheroid, error) <span class="cov8" title="1">{
+        if code, ok := catalogCode(arg); ok </span><span class="cov8" title="1">{
+                hit, ok := crs.DescribeEPSG(code)
+                if !ok || hit.Spheroid == nil </span><span class="cov8" title="1">{
+                        return crs.Spheroid{}, fmt.Errorf("spheroid not found: %s", arg)
+                }</span>
+                <span class="cov8" title="1">return *hit.Spheroid, nil</span>
+        }
+        <span class="cov8" title="1">return crs.LoadSpheroid(arg)</span>
+}
+
 func showDatum(name string, bbox crs.BoundingBox, bboxSet, expand, pretty, asJSON bool, stdout, stderr io.Writer) int <span class="cov8" title="1">{
-        d, err := crs.LoadDatum(name)
+        d, err := loadDatumArg(name)
         if err != nil </span><span class="cov8" title="1">{
                 return finish(2, writef(stderr, "%s: %v\n", name, err))
         }</span>
@@ -1242,8 +1264,8 @@ func showDatum(name string, bbox crs.BoundingBox, bboxSet, expand, pretty, asJSO
 }
 
 func showSpheroid(name string, pretty, asJSON bool, stdout, stderr io.Writer) int <span class="cov8" title="1">{
-        s, err := crs.LoadSpheroid(name)
-        if err != nil </span><span class="cov0" title="0">{
+        s, err := loadSpheroidArg(name)
+        if err != nil </span><span class="cov8" title="1">{
                 return finish(2, writef(stderr, "%s: %v\n", name, err))
         }</span>
         <span class="cov8" title="1">if asJSON </span><span class="cov8" title="1">{
@@ -7324,7 +7346,7 @@ func openGridReader(name string) (io.ReadCloser, error) <span class="cov8" title
                         continue</span>
                 }
 
-                <span class="cov8" title="1">if f, err := os.Open(filepath.Join(dir, name)); err == nil </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if f, err := os.Open(filepath.Join(dir, name)); err == nil </span><span class="cov0" title="0">{
                         return f, nil
                 }</span>
         }
@@ -7354,39 +7376,39 @@ func openGridReader(name string) (io.ReadCloser, error) <span class="cov8" title
                 return nil, fmt.Errorf("crs: grid %q not found", name)
         }</span>
 
-        <span class="cov0" title="0">if resp.StatusCode != http.StatusOK </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if resp.StatusCode != http.StatusOK </span><span class="cov0" title="0">{
                 _ = resp.Body.Close()
                 return nil, fmt.Errorf("cdn: grid %q: HTTP %s", name, resp.Status)
         }</span>
 
-        <span class="cov0" title="0">if cacheDir == "" </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if cacheDir == "" </span><span class="cov0" title="0">{
                 return resp.Body, nil
         }</span>
 
-        <span class="cov0" title="0">data, err := io.ReadAll(resp.Body)
+        <span class="cov8" title="1">data, err := io.ReadAll(resp.Body)
         _ = resp.Body.Close()
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">final := filepath.Join(cacheDir, name)
+        <span class="cov8" title="1">final := filepath.Join(cacheDir, name)
         tmp := final + ".tmp"
 
         if err = os.MkdirAll(cacheDir, 0o755); err != nil </span><span class="cov0" title="0">{
                 return io.NopCloser(bytes.NewReader(data)), nil
         }</span>
 
-        <span class="cov0" title="0">if err = os.WriteFile(tmp, data, 0o644); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err = os.WriteFile(tmp, data, 0o644); err != nil </span><span class="cov0" title="0">{
                 return io.NopCloser(bytes.NewReader(data)), nil
         }</span>
 
-        <span class="cov0" title="0">if err = os.Rename(tmp, final); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err = os.Rename(tmp, final); err != nil </span><span class="cov0" title="0">{
                 _ = os.Remove(tmp)
 
                 return io.NopCloser(bytes.NewReader(data)), nil
         }</span>
 
-        <span class="cov0" title="0">if f, err := os.Open(final); err == nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if f, err := os.Open(final); err == nil </span><span class="cov8" title="1">{
                 return f, nil
         }</span>
 
@@ -10545,8 +10567,8 @@ func (cs TransverseMercator) ToGeographic(s Spheroid, east, north, h float64) (f
                 MO = B * xi0</span>
         }
 
-        <span class="cov8" title="1">h1i := n/2.0 - (2/3.0)*n2 + (37/96.0)*n3 + (1/360.0)*n4
-        h2i := (1/48.0)*n2 - (1/15.0)*n3 + (437/1440.0)*n4
+        <span class="cov8" title="1">h1i := n/2.0 - (2/3.0)*n2 + (37/96.0)*n3 - (1/360.0)*n4
+        h2i := (1/48.0)*n2 + (1/15.0)*n3 - (437/1440.0)*n4
         h3i := (17/480.0)*n3 - (37/840.0)*n4
         h4i := (4397 / 161280.0) * n4
 
