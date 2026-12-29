@@ -66,6 +66,72 @@ func TestInfoDatumAndSpheroid(t *testing.T) {
 	}
 }
 
+func TestInfoDatumAndSpheroidByCode(t *testing.T) {
+	var wantSpheroidJSON, stderr bytes.Buffer
+	if code := run([]string{"info", "spheroid", "wgs84", "-json"}, strings.NewReader(""), &wantSpheroidJSON, &stderr); code != 0 {
+		t.Fatalf("exit %d, stderr %s", code, stderr.String())
+	}
+
+	for _, arg := range []string{"7030", "EPSG:7030"} {
+		var stdout bytes.Buffer
+		stderr.Reset()
+		if code := run([]string{"info", "spheroid", arg, "-json"}, strings.NewReader(""), &stdout, &stderr); code != 0 {
+			t.Fatalf("spheroid %s: exit %d, stderr %s", arg, code, stderr.String())
+		}
+		if stdout.String() != wantSpheroidJSON.String() {
+			t.Fatalf("spheroid %s: got %q want %q", arg, stdout.String(), wantSpheroidJSON.String())
+		}
+	}
+
+	// 7005 is both a CRS and an ellipsoid; "info spheroid 7005" selects only the ellipsoid.
+	var stdout bytes.Buffer
+	stderr.Reset()
+	if code := run([]string{"info", "spheroid", "7005"}, strings.NewReader(""), &stdout, &stderr); code != 0 {
+		t.Fatalf("spheroid 7005: exit %d, stderr %s", code, stderr.String())
+	}
+	if !strings.HasPrefix(stdout.String(), "spheroid=") || strings.Contains(stdout.String(), "transverse_mercator") {
+		t.Fatalf("spheroid 7005 got %q", stdout.String())
+	}
+
+	var wantDatumJSON bytes.Buffer
+	stderr.Reset()
+	if code := run([]string{"info", "datum", "wgs84", "-json"}, strings.NewReader(""), &wantDatumJSON, &stderr); code != 0 {
+		t.Fatalf("datum wgs84: exit %d, stderr %s", code, stderr.String())
+	}
+	for _, arg := range []string{"6326", "EPSG:6326"} {
+		stdout.Reset()
+		stderr.Reset()
+		if code := run([]string{"info", "datum", arg, "-json"}, strings.NewReader(""), &stdout, &stderr); code != 0 {
+			t.Fatalf("datum %s: exit %d, stderr %s", arg, code, stderr.String())
+		}
+		if stdout.String() != wantDatumJSON.String() {
+			t.Fatalf("datum %s: got %q want %q", arg, stdout.String(), wantDatumJSON.String())
+		}
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	if code := run([]string{"info", "datum", "6313", "-bbox", "4,50,5,51"}, strings.NewReader(""), &stdout, &stderr); code != 0 {
+		t.Fatalf("datum 6313 bbox: exit %d, stderr %s", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "datum=bd72") || !strings.Contains(stdout.String(), "operation=position_vector") {
+		t.Fatalf("datum 6313 bbox got %q", stdout.String())
+	}
+
+	for _, args := range [][]string{
+		{"info", "spheroid", "4326"},
+		{"info", "spheroid", "999999"},
+		{"info", "datum", "7030"},
+		{"info", "datum", "15869"},
+	} {
+		stdout.Reset()
+		stderr.Reset()
+		if code := run(args, strings.NewReader(""), &stdout, &stderr); code != 2 {
+			t.Fatalf("%v: exit %d, stdout %q stderr %q", args, code, stdout.String(), stderr.String())
+		}
+	}
+}
+
 func TestInfoEPSGCatalog(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"info", "7022"}, strings.NewReader(""), &stdout, &stderr)

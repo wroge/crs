@@ -18,8 +18,8 @@ const usage = `crs transforms coordinates.
 
   crs transform [flags] <from> <to>
   crs info <definition>
-  crs info datum <name>
-  crs info spheroid <name>
+  crs info datum <name|code>
+  crs info spheroid <name|code>
 
 <from> and <to> are a CRS code (4326 or EPSG:4326) or a definition string.
 crs info also accepts an ellipsoid, datum, or operation code, such as 7022,
@@ -43,8 +43,8 @@ identical to its neighbour. Such points can be off by hundreds of metres.
 `
 
 const infoUsage = `usage: crs info <definition>
-       crs info datum <name>
-       crs info spheroid <name>
+       crs info datum <name|code>
+       crs info spheroid <name|code>
 
 Print a coordinate reference system, a datum, or a spheroid.
 <definition> is a CRS code (4326 or EPSG:4326), an ellipsoid, datum, or
@@ -61,9 +61,9 @@ the datum name with that datum's values. A datum or operation line keeps datum=
 and the operation name. The CRS line keeps a single epsg, the datum code.
 -pretty -expand also prints the ellipsoid code under the spheroid.
 -pretty keeps the datum and spheroid names and indents the values that belong to them.
--json prints the library values as objects. A code is an object with crs,
+-json prints the library values as objects. A bare code is an object with crs,
 spheroid, datum, and operations; empty fields are left out. datum and spheroid
-by name stay the record itself. -pretty indents that JSON.
+lookups stay the record itself. -pretty indents that JSON.
 `
 
 func main() {
@@ -373,8 +373,30 @@ func formatOperations(datums []crs.Datum, expand, pretty bool) string {
 	return strings.Join(parts, sep)
 }
 
+func loadDatumArg(arg string) (crs.Datum, error) {
+	if code, ok := catalogCode(arg); ok {
+		hit, ok := crs.DescribeEPSG(code)
+		if !ok || hit.Datum == nil {
+			return crs.Datum{}, fmt.Errorf("datum not found: %s", arg)
+		}
+		return *hit.Datum, nil
+	}
+	return crs.LoadDatum(arg)
+}
+
+func loadSpheroidArg(arg string) (crs.Spheroid, error) {
+	if code, ok := catalogCode(arg); ok {
+		hit, ok := crs.DescribeEPSG(code)
+		if !ok || hit.Spheroid == nil {
+			return crs.Spheroid{}, fmt.Errorf("spheroid not found: %s", arg)
+		}
+		return *hit.Spheroid, nil
+	}
+	return crs.LoadSpheroid(arg)
+}
+
 func showDatum(name string, bbox crs.BoundingBox, bboxSet, expand, pretty, asJSON bool, stdout, stderr io.Writer) int {
-	d, err := crs.LoadDatum(name)
+	d, err := loadDatumArg(name)
 	if err != nil {
 		return finish(2, writef(stderr, "%s: %v\n", name, err))
 	}
@@ -393,7 +415,7 @@ func showDatum(name string, bbox crs.BoundingBox, bboxSet, expand, pretty, asJSO
 }
 
 func showSpheroid(name string, pretty, asJSON bool, stdout, stderr io.Writer) int {
-	s, err := crs.LoadSpheroid(name)
+	s, err := loadSpheroidArg(name)
 	if err != nil {
 		return finish(2, writef(stderr, "%s: %v\n", name, err))
 	}
